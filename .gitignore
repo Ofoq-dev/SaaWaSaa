@@ -1,0 +1,7 @@
+.build/
+.swiftpm/
+SaaWaSaa.app
+*.xcodeproj
+*.xcworkspace
+.DS_Store
+xcuserdata/

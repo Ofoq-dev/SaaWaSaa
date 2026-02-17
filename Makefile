@@ -1,0 +1,23 @@
+.PHONY: build run clean bundle run-bundle
+
+build:
+	swift build -c release
+
+run: build
+	.build/release/SaaWaSaa
+
+clean:
+	swift package clean
+	rm -rf .build
+	rm -rf SaaWaSaa.app
+
+bundle: build
+	@echo "Creating SaaWaSaa.app bundle..."
+	@rm -rf SaaWaSaa.app
+	@mkdir -p SaaWaSaa.app/Contents/MacOS
+	@cp .build/release/SaaWaSaa SaaWaSaa.app/Contents/MacOS/
+	@cp Sources/SaaWaSaa/Resources/Info.plist SaaWaSaa.app/Contents/
+	@echo "Bundle created: SaaWaSaa.app"
+
+run-bundle: bundle
+	open SaaWaSaa.app

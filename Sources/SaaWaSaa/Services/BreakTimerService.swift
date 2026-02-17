@@ -1,0 +1,145 @@
+import Foundation
+import Combine
+import AppKit
+
+final class BreakTimerService: ObservableObject {
+    enum State: Equatable {
+        case idle
+        case running
+        case paused
+        case onBreak
+    }
+
+    @Published private(set) var state: State = .idle
+    @Published private(set) var nextBreakDate: Date?
+    @Published private(set) var timeRemaining: TimeInterval = 0
+
+    let breakTriggered = PassthroughSubject<Void, Never>()
+
+    private var displayTimer: Timer?
+    private var activityToken: NSObjectProtocol?
+    private var cancellables = Set<AnyCancellable>()
+    private var pausedTimeRemaining: TimeInterval = 0
+
+    init() {
+        setupSleepWakeObservers()
+    }
+
+    deinit {
+        stopDisplayTimer()
+        endActivity()
+    }
+
+    func start(interval: TimeInterval) {
+        let target = Date().addingTimeInterval(interval)
+        nextBreakDate = target
+        state = .running
+        beginActivity()
+        startDisplayTimer()
+    }
+
+    func pause() {
+        guard state == .running, let nextBreak = nextBreakDate else { return }
+        pausedTimeRemaining = nextBreak.timeIntervalSinceNow
+        state = .paused
+        stopDisplayTimer()
+        endActivity()
+    }
+
+    func resume() {
+        guard state == .paused else { return }
+        nextBreakDate = Date().addingTimeInterval(pausedTimeRemaining)
+        state = .running
+        beginActivity()
+        startDisplayTimer()
+    }
+
+    func breakStarted() {
+        state = .onBreak
+        stopDisplayTimer()
+    }
+
+    func breakEnded(nextInterval: TimeInterval) {
+        start(interval: nextInterval)
+    }
+
+    func snooze(duration: TimeInterval) {
+        start(interval: duration)
+    }
+
+    // MARK: - Private
+
+    private func startDisplayTimer() {
+        stopDisplayTimer()
+        displayTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+            self?.tick()
+        }
+        RunLoop.current.add(displayTimer!, forMode: .common)
+        tick()
+    }
+
+    private func stopDisplayTimer() {
+        displayTimer?.invalidate()
+        displayTimer = nil
+    }
+
+    private func tick() {
+        guard let nextBreak = nextBreakDate else { return }
+        let remaining = nextBreak.timeIntervalSinceNow
+        timeRemaining = max(0, remaining)
+
+        if remaining <= 0 {
+            stopDisplayTimer()
+            state = .onBreak
+            breakTriggered.send()
+        }
+    }
+
+    private func beginActivity() {
+        guard activityToken == nil else { return }
+        activityToken = ProcessInfo.processInfo.beginActivity(
+            options: [.userInitiated, .idleSystemSleepDisabled],
+            reason: "SaaWaSaa break timer active"
+        )
+    }
+
+    private func endActivity() {
+        if let token = activityToken {
+            ProcessInfo.processInfo.endActivity(token)
+            activityToken = nil
+        }
+    }
+
+    private func setupSleepWakeObservers() {
+        NSWorkspace.shared.notificationCenter
+            .publisher(for: NSWorkspace.willSleepNotification)
+            .sink { [weak self] _ in
+                self?.handleSleep()
+            }
+            .store(in: &cancellables)
+
+        NSWorkspace.shared.notificationCenter
+            .publisher(for: NSWorkspace.didWakeNotification)
+            .sink { [weak self] _ in
+                self?.handleWake()
+            }
+            .store(in: &cancellables)
+    }
+
+    private func handleSleep() {
+        if state == .running {
+            stopDisplayTimer()
+        }
+    }
+
+    private func handleWake() {
+        guard state == .running || state == .onBreak else { return }
+
+        if let nextBreak = nextBreakDate, nextBreak.timeIntervalSinceNow <= 0 {
+            state = .onBreak
+            breakTriggered.send()
+        } else if state == .running {
+            startDisplayTimer()
+        }
+    }
+}

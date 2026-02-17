@@ -1,0 +1,49 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Build Commands
+
+```bash
+make build        # swift build -c release
+make run          # build + run executable directly
+make bundle       # build + create SaaWaSaa.app bundle
+make run-bundle   # build + create bundle + open app
+make clean        # remove .build/ and SaaWaSaa.app
+swift build       # debug build
+```
+
+No Xcode required — builds with Swift CLI + SPM only (Swift 6.2+, macOS 13+).
+
+## What This Is
+
+SaaWaSaa (ساعة وساعة) is a macOS menu bar break reminder app. It runs as an accessory app (no dock icon), shows a cup icon in the menu bar, and displays full-screen overlay windows with Arabic motivational messages when break time arrives.
+
+## Architecture
+
+**Pattern**: MVVM + Services, wired together in `AppDelegate`.
+
+**Data flow**: `AppDelegate` is the coordinator. It creates `AppState` (which holds all services), subscribes to `BreakTimerService.breakTriggered` (a Combine PassthroughSubject), and orchestrates the timer → overlay pipeline:
+
+1. `BreakTimerService` counts down using **absolute Date targets** (not relative durations) — survives sleep/wake
+2. When time's up, `breakTriggered` fires → `AppDelegate.triggerBreak()`
+3. `triggerBreak()` creates an `OverlayViewModel` and passes it to `OverlayWindowService`
+4. `OverlayWindowService` creates one borderless `NSWindow` per screen at maximum window level
+5. Break ends (timeout/skip/snooze) → overlay dismissed → timer restarted for next cycle
+
+**Settings changes**: `AppDelegate` watches `settingsService.$configuration.map(\.breakIntervalMinutes).removeDuplicates()` — only work interval changes restart the timer, and only when running (not paused/onBreak).
+
+## Key Design Decisions
+
+- **Info.plist embedding**: Linked into binary via `__sectcreate` linker flags in Package.swift. The Makefile `bundle` target also copies it to `SaaWaSaa.app/Contents/`.
+- **No dock icon**: `LSUIElement=true` in Info.plist + `NSApp.setActivationPolicy(.accessory)` in AppDelegate.
+- **Settings window**: Managed directly by `AppDelegate` as an `NSWindow` + `NSHostingView` (not via SwiftUI Settings scene) to share the same `SettingsService` instance.
+- **Sleep/wake**: Timer uses absolute `Date` targets. On wake, checks if break was due during sleep. Uses `ProcessInfo.beginActivity()` to prevent App Nap.
+- **Arabic RTL**: Views use `.environment(\.layoutDirection, .rightToLeft)`. All UI text is Arabic.
+- **Overlay windows**: Borderless, `window.level = maximumWindow`, `collectionBehavior: [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary]`. Fade in 0.8s, fade out 0.6s via `NSAnimationContext`.
+
+## Gotchas
+
+- `SaaWaSaaApp.body` has an empty `Settings` scene — all real UI is managed by `AppDelegate`. Don't add scenes there.
+- The `isBreakActive` flag on `AppState` prevents double break triggers from race conditions between timer expiry and manual trigger.
+- `MessageService` tracks `lastMessageId` to avoid consecutive repeats across 41 messages.
