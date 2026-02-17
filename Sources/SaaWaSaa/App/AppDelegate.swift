@@ -64,6 +64,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         appState.breakTimerService.breakStarted()
 
+        if config.soundEnabled {
+            appState.soundService.playBreakStart()
+        }
+
         let vm = OverlayViewModel(
             message: message,
             duration: config.breakDurationSeconds,
@@ -88,11 +92,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func endBreak() {
+        let config = appState.settingsService.configuration
+        if config.soundEnabled {
+            appState.soundService.playBreakEnd()
+        }
+
         appState.overlayWindowService.dismissOverlay(animated: true)
         appState.isBreakActive = false
         overlayVM = nil
 
-        let config = appState.settingsService.configuration
         appState.breakTimerService.breakEnded(nextInterval: config.breakIntervalSeconds)
     }
 

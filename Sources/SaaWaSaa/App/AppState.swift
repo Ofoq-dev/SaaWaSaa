@@ -7,6 +7,7 @@ final class AppState: ObservableObject {
     let messageService: MessageService
     let overlayWindowService: OverlayWindowService
     let menuBarService: MenuBarService
+    let soundService: SoundService
 
     @Published var isBreakActive = false
 
@@ -16,5 +17,6 @@ final class AppState: ObservableObject {
         self.messageService = MessageService()
         self.overlayWindowService = OverlayWindowService()
         self.menuBarService = MenuBarService()
+        self.soundService = SoundService()
     }
 }
