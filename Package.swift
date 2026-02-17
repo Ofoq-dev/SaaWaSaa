@@ -8,7 +8,7 @@ let package = Package(
         .executableTarget(
             name: "SaaWaSaa",
             path: "Sources/SaaWaSaa",
-            exclude: ["Resources/Info.plist"],
+            exclude: ["Resources/Info.plist", "Resources/AppIcon.icns"],
             linkerSettings: [
                 .unsafeFlags([
                     "-Xlinker", "-sectcreate",

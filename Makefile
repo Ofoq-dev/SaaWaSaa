@@ -17,6 +17,8 @@ bundle: build
 	@mkdir -p SaaWaSaa.app/Contents/MacOS
 	@cp .build/release/SaaWaSaa SaaWaSaa.app/Contents/MacOS/
 	@cp Sources/SaaWaSaa/Resources/Info.plist SaaWaSaa.app/Contents/
+	@mkdir -p SaaWaSaa.app/Contents/Resources
+	@cp Sources/SaaWaSaa/Resources/AppIcon.icns SaaWaSaa.app/Contents/Resources/
 	@echo "Bundle created: SaaWaSaa.app"
 
 run-bundle: bundle
