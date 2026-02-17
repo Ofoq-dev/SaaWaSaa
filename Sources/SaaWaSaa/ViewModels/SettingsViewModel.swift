@@ -9,6 +9,7 @@ final class SettingsViewModel: ObservableObject {
     @Published var showOnAllScreens: Bool
     @Published var launchAtLogin: Bool
     @Published var darkMode: Bool
+    @Published var soundEnabled: Bool
 
     private let settingsService: SettingsService
     private var cancellables = Set<AnyCancellable>()
@@ -24,6 +25,7 @@ final class SettingsViewModel: ObservableObject {
         self.showOnAllScreens = config.showOnAllScreens
         self.launchAtLogin = config.launchAtLogin
         self.darkMode = config.darkMode
+        self.soundEnabled = config.soundEnabled
 
         setupAutoSave()
     }
@@ -33,11 +35,11 @@ final class SettingsViewModel: ObservableObject {
             $breakIntervalMinutes,
             $breakDurationMinutes,
             Publishers.CombineLatest4($allowSkip, $allowSnooze, $showOnAllScreens, $launchAtLogin),
-            $darkMode
+            Publishers.CombineLatest($darkMode, $soundEnabled)
         )
         .dropFirst()
         .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
-        .sink { [weak self] interval, duration, toggles, darkMode in
+        .sink { [weak self] interval, duration, toggles, appearance in
             guard let self else { return }
             let config = BreakConfiguration(
                 breakIntervalMinutes: interval,
@@ -46,7 +48,8 @@ final class SettingsViewModel: ObservableObject {
                 allowSnooze: toggles.1,
                 showOnAllScreens: toggles.2,
                 launchAtLogin: toggles.3,
-                darkMode: darkMode
+                darkMode: appearance.0,
+                soundEnabled: appearance.1
             )
             self.settingsService.update(config)
         }

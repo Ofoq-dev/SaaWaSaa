@@ -27,6 +27,7 @@ struct SettingsView: View {
                 Toggle("السماح بالتخطي", isOn: $viewModel.allowSkip)
                 Toggle("السماح بالتأجيل", isOn: $viewModel.allowSnooze)
                 Toggle("العرض على جميع الشاشات", isOn: $viewModel.showOnAllScreens)
+                Toggle("تنبيه صوتي", isOn: $viewModel.soundEnabled)
             }
 
             Section("المظهر") {
