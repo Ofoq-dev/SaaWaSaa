@@ -42,7 +42,7 @@ final class BreakTimerService: ObservableObject {
 
     func pause() {
         guard state == .running, let nextBreak = nextBreakDate else { return }
-        pausedTimeRemaining = nextBreak.timeIntervalSinceNow
+        pausedTimeRemaining = max(0, nextBreak.timeIntervalSinceNow)
         state = .paused
         stopDisplayTimer()
         endActivity()
