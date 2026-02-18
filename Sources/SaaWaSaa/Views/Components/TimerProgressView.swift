@@ -18,7 +18,6 @@ struct TimerProgressView: View {
                 )
                 .frame(width: 100, height: 100)
                 .rotationEffect(.degrees(-90))
-                .animation(.linear(duration: 1.0), value: progress)
 
             Text(timeText)
                 .font(.system(size: 24, weight: .medium, design: .monospaced))
