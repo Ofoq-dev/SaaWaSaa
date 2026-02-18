@@ -4,6 +4,7 @@ import AppKit
 
 final class BreakTimerViewModel: ObservableObject {
     @Published var timeRemainingText: String = "--:--"
+    @Published var progress: Double = 0.0
     @Published var isPaused: Bool = false
     @Published var isRunning: Bool = false
 
@@ -17,10 +18,11 @@ final class BreakTimerViewModel: ObservableObject {
         self.onTriggerBreak = onTriggerBreak
         self.onOpenSettings = onOpenSettings
 
-        timerService.$timeRemaining
+        Publishers.CombineLatest(timerService.$timeRemaining, timerService.$totalInterval)
             .receive(on: RunLoop.main)
-            .sink { [weak self] remaining in
+            .sink { [weak self] remaining, total in
                 self?.timeRemainingText = remaining.formattedAsCountdown
+                self?.progress = total > 0 ? 1.0 - (remaining / total) : 0.0
             }
             .store(in: &cancellables)
 
