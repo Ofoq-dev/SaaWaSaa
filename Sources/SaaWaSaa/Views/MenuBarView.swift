@@ -28,7 +28,6 @@ struct MenuBarView: View {
                             style: StrokeStyle(lineWidth: 5, lineCap: .round)
                         )
                         .rotationEffect(.degrees(-90))
-                        .animation(.linear(duration: 1.0), value: viewModel.progress)
 
                     Text(viewModel.timeRemainingText)
                         .font(.system(size: 28, weight: .medium, design: .monospaced))
