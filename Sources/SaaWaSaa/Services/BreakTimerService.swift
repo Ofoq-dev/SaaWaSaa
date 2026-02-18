@@ -100,7 +100,7 @@ final class BreakTimerService: ObservableObject {
     private func beginActivity() {
         guard activityToken == nil else { return }
         activityToken = ProcessInfo.processInfo.beginActivity(
-            options: [.userInitiated, .idleSystemSleepDisabled],
+            options: .userInitiated,
             reason: "SaaWaSaa break timer active"
         )
     }
