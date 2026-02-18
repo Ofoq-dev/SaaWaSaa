@@ -18,7 +18,7 @@ struct MotivationalMessage: Identifiable, Equatable {
         MotivationalMessage(id: 6, text: "ظهرك يحملك طوال اليوم، أعطه دقائق راحة يستحقها", emoji: "🪑"),
         MotivationalMessage(id: 7, text: "مدّ جسمك قليلاً، العضلات المتيبسة عدوّ الإنتاجية", emoji: "🔄"),
         MotivationalMessage(id: 8, text: "انظر بعيداً عن الشاشة، عيناك تستحقان استراحة", emoji: "👀"),
-        MotivationalMessage(id: 9, text: "تنفّس بعمق وأرخِ كتفيك، التوتر يتراكم بدون أن تشعر", emoji: "🌬️"),
+        MotivationalMessage(id: 9, text: "تنفّس بعمق وأرخِ كتفيك، التوتر يتراكم بدون أن تشعر", emoji: "💨"),
         MotivationalMessage(id: 10, text: "قم وامشِ ولو خطوات قليلة، الجلوس الطويل يضرّ أكثر مما تظن", emoji: "🚶"),
         MotivationalMessage(id: 11, text: "استقم في جلستك وأرح رقبتك، حافظ على جسدك", emoji: "🙆"),
         MotivationalMessage(id: 12, text: "غيّر وضعية جلوسك، جسدك ليس مصمّماً للثبات ساعات طويلة", emoji: "🔄"),
