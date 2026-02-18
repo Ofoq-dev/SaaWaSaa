@@ -46,4 +46,4 @@ SaaWaSaa (ساعة وساعة) is a macOS menu bar break reminder app. It runs a
 
 - `SaaWaSaaApp.body` has an empty `Settings` scene — all real UI is managed by `AppDelegate`. Don't add scenes there.
 - The `isBreakActive` flag on `AppState` prevents double break triggers from race conditions between timer expiry and manual trigger.
-- `MessageService` tracks `lastMessageId` to avoid consecutive repeats across 41 messages.
+- `MessageService` tracks `lastCategory` to ensure consecutive messages come from different categories (original, health, spirituality, productivity).
