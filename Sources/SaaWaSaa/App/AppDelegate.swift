@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var overlayVM: OverlayViewModel?
     private var settingsWindow: NSWindow?
     private var cancellables = Set<AnyCancellable>()
+    private var settingsAppearanceCancellable: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -135,14 +136,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
             let darkMode = appState.settingsService.configuration.darkMode
             window.appearance = NSAppearance(named: darkMode ? .darkAqua : .aqua)
-            appState.settingsService.$configuration
+            settingsAppearanceCancellable = appState.settingsService.$configuration
                 .map(\.darkMode)
                 .removeDuplicates()
                 .receive(on: RunLoop.main)
                 .sink { [weak window] darkMode in
                     window?.appearance = NSAppearance(named: darkMode ? .darkAqua : .aqua)
                 }
-                .store(in: &cancellables)
 
             window.makeKeyAndOrderFront(nil)
         }
