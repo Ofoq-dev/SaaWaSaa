@@ -72,5 +72,7 @@ struct MenuBarView: View {
         .padding(16)
         .frame(width: 280)
         .environment(\.layoutDirection, .rightToLeft)
+        .onAppear { viewModel.popoverDidShow() }
+        .onDisappear { viewModel.popoverDidClose() }
     }
 }

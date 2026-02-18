@@ -131,7 +131,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             window.contentView = NSHostingView(rootView: settingsView)
             window.center()
             window.isReleasedWhenClosed = false
-            window.alphaValue = 0.93
             self.settingsWindow = window
 
             let darkMode = appState.settingsService.configuration.darkMode
