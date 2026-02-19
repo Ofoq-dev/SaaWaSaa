@@ -135,7 +135,7 @@ final class BreakTimerService: ObservableObject {
     }
 
     private func handleWake() {
-        guard state == .running || state == .onBreak else { return }
+        guard state == .running else { return }
 
         if let nextBreak = nextBreakDate, nextBreak.timeIntervalSinceNow <= 0 {
             state = .onBreak
