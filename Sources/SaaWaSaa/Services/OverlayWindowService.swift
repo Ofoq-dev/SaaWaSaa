@@ -4,9 +4,23 @@ import SwiftUI
 final class OverlayWindowService {
     private var windows: [NSWindow] = []
     private var fadingWindows: [NSWindow] = []
+    private var activeViewModel: OverlayViewModel?
+    private var activeOnAllScreens = false
+
+    init() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleScreenChange),
+            name: NSApplication.didChangeScreenParametersNotification,
+            object: nil
+        )
+    }
 
     func showOverlay(viewModel: OverlayViewModel, onAllScreens: Bool) {
         dismissOverlay(animated: false)
+
+        activeViewModel = viewModel
+        activeOnAllScreens = onAllScreens
 
         let screens = onAllScreens ? NSScreen.screens : [NSScreen.main].compactMap { $0 }
 
@@ -25,6 +39,8 @@ final class OverlayWindowService {
     }
 
     func dismissOverlay(animated: Bool = true) {
+        activeViewModel = nil
+
         // Immediately close any still-fading windows from a previous animated dismiss
         for window in fadingWindows {
             window.orderOut(nil)
@@ -53,6 +69,35 @@ final class OverlayWindowService {
         } else {
             for window in windowsToClose {
                 window.orderOut(nil)
+            }
+        }
+    }
+
+    @objc private func handleScreenChange() {
+        guard let viewModel = activeViewModel else { return }
+
+        let targetScreens = activeOnAllScreens ? NSScreen.screens : [NSScreen.main].compactMap { $0 }
+        let targetFrames = targetScreens.map { $0.frame }
+
+        // Remove windows for disconnected screens
+        let removedWindows = windows.filter { window in !targetFrames.contains(where: { $0 == window.frame }) }
+        windows.removeAll { window in !targetFrames.contains(where: { $0 == window.frame }) }
+        for window in removedWindows {
+            window.orderOut(nil)
+        }
+
+        // Add windows for new screens
+        let coveredFrames = windows.map { $0.frame }
+        for screen in targetScreens where !coveredFrames.contains(where: { $0 == screen.frame }) {
+            let window = createOverlayWindow(for: screen, viewModel: viewModel)
+            windows.append(window)
+            window.alphaValue = 0
+            window.orderFrontRegardless()
+
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = Constants.overlayFadeInDuration
+                context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+                window.animator().alphaValue = 1
             }
         }
     }
