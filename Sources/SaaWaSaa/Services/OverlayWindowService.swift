@@ -1,19 +1,24 @@
 import AppKit
 import SwiftUI
 
-final class OverlayWindowService {
+final class OverlayWindowService: NSObject {
     private var windows: [NSWindow] = []
     private var fadingWindows: [NSWindow] = []
     private var activeViewModel: OverlayViewModel?
     private var activeOnAllScreens = false
 
-    init() {
+    override init() {
+        super.init()
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(handleScreenChange),
             name: NSApplication.didChangeScreenParametersNotification,
             object: nil
         )
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
 
     func showOverlay(viewModel: OverlayViewModel, onAllScreens: Bool) {
