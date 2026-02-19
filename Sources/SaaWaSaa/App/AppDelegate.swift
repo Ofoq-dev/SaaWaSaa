@@ -122,12 +122,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let settingsView = SettingsView(viewModel: settingsVM)
 
             let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 400, height: 440),
+                contentRect: NSRect(x: 0, y: 0, width: 400, height: 540),
                 styleMask: [.titled, .closable],
                 backing: .buffered,
                 defer: false
             )
             window.title = "ساعة وساعة — الإعدادات"
+            window.titleVisibility = .visible
+            let toolbar = NSToolbar()
+            toolbar.showsBaselineSeparator = false
+            window.toolbar = toolbar
             window.contentView = NSHostingView(rootView: settingsView)
             window.center()
             window.isReleasedWhenClosed = false
