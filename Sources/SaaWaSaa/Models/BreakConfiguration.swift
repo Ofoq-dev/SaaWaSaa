@@ -22,10 +22,10 @@ struct BreakConfiguration: Codable, Equatable {
     )
 
     var breakIntervalSeconds: TimeInterval {
-        TimeInterval(breakIntervalMinutes * 60)
+        TimeInterval(max(1, breakIntervalMinutes) * 60)
     }
 
     var breakDurationSeconds: TimeInterval {
-        TimeInterval(breakDurationMinutes * 60)
+        TimeInterval(max(1, breakDurationMinutes) * 60)
     }
 }

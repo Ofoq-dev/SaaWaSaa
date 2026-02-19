@@ -24,7 +24,7 @@ final class BreakTimerViewModel: ObservableObject {
             .sink { [weak self] remaining, total in
                 guard let self, self.isPopoverVisible else { return }
                 self.timeRemainingText = remaining.formattedAsCountdown
-                self.progress = total > 0 ? 1.0 - (remaining / total) : 0.0
+                self.progress = total > 0 ? min(1, max(0, 1.0 - (remaining / total))) : 0.0
             }
             .store(in: &cancellables)
 
@@ -43,7 +43,7 @@ final class BreakTimerViewModel: ObservableObject {
         let remaining = timerService.timeRemaining
         let total = timerService.totalInterval
         timeRemainingText = remaining.formattedAsCountdown
-        progress = total > 0 ? 1.0 - (remaining / total) : 0.0
+        progress = total > 0 ? min(1, max(0, 1.0 - (remaining / total))) : 0.0
     }
 
     func popoverDidClose() {

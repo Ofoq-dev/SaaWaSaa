@@ -8,8 +8,8 @@ final class OverlayViewModel: ObservableObject {
     @Published var allowSkip: Bool
     @Published var allowSnooze: Bool
 
-    let onSkip: () -> Void
-    let onSnooze: () -> Void
+    private let onSkip: () -> Void
+    private let onSnooze: () -> Void
 
     private var totalDuration: TimeInterval
     private var endDate: Date
@@ -65,7 +65,7 @@ final class OverlayViewModel: ObservableObject {
     private func updateDisplay() {
         let remaining = max(0, endDate.timeIntervalSinceNow)
         timeRemainingText = remaining.formattedAsCountdown
-        progress = totalDuration > 0 ? remaining / totalDuration : 0
+        progress = totalDuration > 0 ? min(1, max(0, remaining / totalDuration)) : 0
     }
 
     func skip() {

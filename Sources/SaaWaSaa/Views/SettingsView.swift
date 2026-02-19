@@ -3,10 +3,6 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var viewModel: SettingsViewModel
 
-    private var colorScheme: ColorScheme {
-        viewModel.darkMode ? .dark : .light
-    }
-
     var body: some View {
         Form {
             Section("التوقيت") {
@@ -52,6 +48,5 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 400, height: 440)
         .environment(\.layoutDirection, .rightToLeft)
-        .preferredColorScheme(colorScheme)
     }
 }
