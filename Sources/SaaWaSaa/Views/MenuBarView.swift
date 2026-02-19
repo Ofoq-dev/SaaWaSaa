@@ -4,73 +4,83 @@ struct MenuBarView: View {
     @ObservedObject var viewModel: BreakTimerViewModel
 
     var body: some View {
-        VStack(spacing: 16) {
-            // Header
+        VStack(spacing: 14) {
             Text("ساعة وساعة")
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(size: 16, weight: .semibold, design: .serif))
+                .foregroundColor(.primary)
 
-            Divider()
+            Rectangle()
+                .fill(Color.secondary.opacity(0.2))
+                .frame(height: 0.5)
+                .padding(.horizontal, 8)
 
-            // Timer display with progress ring
-            VStack(spacing: 8) {
+            VStack(spacing: 6) {
                 Text("الاستراحة القادمة")
-                    .font(.system(size: 13))
+                    .font(.system(size: 12, weight: .regular))
                     .foregroundColor(.secondary)
 
                 ZStack {
                     Circle()
-                        .stroke(Color.secondary.opacity(0.2), lineWidth: 5)
+                        .stroke(Color.secondary.opacity(0.12), lineWidth: 3)
 
                     Circle()
                         .trim(from: 0, to: CGFloat(viewModel.progress))
                         .stroke(
                             Color.accentColor,
-                            style: StrokeStyle(lineWidth: 5, lineCap: .round)
+                            style: StrokeStyle(lineWidth: 3, lineCap: .round)
                         )
                         .rotationEffect(.degrees(-90))
 
                     Text(viewModel.timeRemainingText)
-                        .font(.system(size: 28, weight: .medium, design: .monospaced))
+                        .font(.system(size: 26, weight: .light, design: .monospaced))
                         .foregroundColor(.primary)
                 }
-                .frame(width: 100, height: 100)
+                .frame(width: 90, height: 90)
             }
 
-            Divider()
+            Rectangle()
+                .fill(Color.secondary.opacity(0.15))
+                .frame(height: 0.5)
+                .padding(.horizontal, 8)
 
-            // Controls
-            VStack(spacing: 8) {
+            VStack(spacing: 4) {
                 if viewModel.isRunning {
-                    Button(action: { viewModel.togglePause() }) {
-                        Label(
-                            viewModel.isPaused ? "استئناف" : "إيقاف مؤقت",
-                            systemImage: viewModel.isPaused ? "play.fill" : "pause.fill"
-                        )
-                        .frame(maxWidth: .infinity)
-                    }
+                    PopoverButton(
+                        title: viewModel.isPaused ? "استئناف" : "إيقاف مؤقت",
+                        icon: viewModel.isPaused ? "play.fill" : "pause.fill",
+                        action: { viewModel.togglePause() }
+                    )
                 }
 
-                Button(action: { viewModel.triggerBreakNow() }) {
-                    Label("استراحة الآن", systemImage: "cup.and.saucer.fill")
-                        .frame(maxWidth: .infinity)
-                }
-
-                Divider()
-
-                Button(action: { viewModel.openSettings() }) {
-                    Label("الإعدادات", systemImage: "gear")
-                        .frame(maxWidth: .infinity)
-                }
-
-                Button(action: { viewModel.quit() }) {
-                    Label("إنهاء", systemImage: "xmark.circle")
-                        .frame(maxWidth: .infinity)
-                }
+                PopoverButton(
+                    title: "استراحة الآن",
+                    icon: "cup.and.saucer.fill",
+                    action: { viewModel.triggerBreakNow() }
+                )
             }
-            .buttonStyle(.bordered)
+
+            Rectangle()
+                .fill(Color.secondary.opacity(0.15))
+                .frame(height: 0.5)
+                .padding(.horizontal, 8)
+
+            VStack(spacing: 4) {
+                PopoverButton(
+                    title: "الإعدادات",
+                    icon: "gear",
+                    action: { viewModel.openSettings() }
+                )
+
+                PopoverButton(
+                    title: "إنهاء",
+                    icon: "xmark.circle",
+                    action: { viewModel.quit() },
+                    isDestructive: true
+                )
+            }
         }
-        .padding(16)
-        .frame(width: 280)
+        .padding(14)
+        .frame(width: 260)
         .environment(\.layoutDirection, .rightToLeft)
         .onAppear { viewModel.popoverDidShow() }
         .onDisappear { viewModel.popoverDidClose() }
