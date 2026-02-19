@@ -9,7 +9,9 @@ final class MessageService {
         if candidates.isEmpty {
             candidates = catalog
         }
-        let message = candidates.randomElement()!
+        guard let message = candidates.randomElement() else {
+            return MotivationalMessage.catalog[0]
+        }
         lastCategory = message.category
         return message
     }
