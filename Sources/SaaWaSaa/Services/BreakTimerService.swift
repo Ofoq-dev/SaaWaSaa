@@ -13,6 +13,7 @@ final class BreakTimerService: ObservableObject {
     @Published private(set) var state: State = .idle
     @Published private(set) var nextBreakDate: Date?
     @Published private(set) var timeRemaining: TimeInterval = 0
+    @Published private(set) var totalInterval: TimeInterval = 0
 
     let breakTriggered = PassthroughSubject<Void, Never>()
 
@@ -31,6 +32,7 @@ final class BreakTimerService: ObservableObject {
     }
 
     func start(interval: TimeInterval) {
+        totalInterval = interval
         let target = Date().addingTimeInterval(interval)
         nextBreakDate = target
         state = .running
@@ -40,7 +42,7 @@ final class BreakTimerService: ObservableObject {
 
     func pause() {
         guard state == .running, let nextBreak = nextBreakDate else { return }
-        pausedTimeRemaining = nextBreak.timeIntervalSinceNow
+        pausedTimeRemaining = max(0, nextBreak.timeIntervalSinceNow)
         state = .paused
         stopDisplayTimer()
         endActivity()
@@ -98,7 +100,7 @@ final class BreakTimerService: ObservableObject {
     private func beginActivity() {
         guard activityToken == nil else { return }
         activityToken = ProcessInfo.processInfo.beginActivity(
-            options: [.userInitiated, .idleSystemSleepDisabled],
+            options: .userInitiated,
             reason: "SaaWaSaa break timer active"
         )
     }

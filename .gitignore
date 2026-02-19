@@ -5,3 +5,4 @@ SaaWaSaa.app
 *.xcworkspace
 .DS_Store
 xcuserdata/
+*.iconset

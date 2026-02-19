@@ -1,16 +1,16 @@
 import Foundation
 
 final class MessageService {
-    private var lastMessageId: Int? = nil
+    private var lastCategory: MotivationalMessage.Category? = nil
 
     func nextMessage() -> MotivationalMessage {
         let catalog = MotivationalMessage.catalog
-        var candidates = catalog.filter { $0.id != lastMessageId }
+        var candidates = catalog.filter { $0.category != lastCategory }
         if candidates.isEmpty {
             candidates = catalog
         }
         let message = candidates.randomElement()!
-        lastMessageId = message.id
+        lastCategory = message.category
         return message
     }
 }

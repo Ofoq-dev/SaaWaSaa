@@ -11,15 +11,29 @@ struct MenuBarView: View {
 
             Divider()
 
-            // Timer display
+            // Timer display with progress ring
             VStack(spacing: 8) {
                 Text("الاستراحة القادمة")
                     .font(.system(size: 13))
                     .foregroundColor(.secondary)
 
-                Text(viewModel.timeRemainingText)
-                    .font(.system(size: 36, weight: .medium, design: .monospaced))
-                    .foregroundColor(.primary)
+                ZStack {
+                    Circle()
+                        .stroke(Color.secondary.opacity(0.2), lineWidth: 5)
+
+                    Circle()
+                        .trim(from: 0, to: CGFloat(viewModel.progress))
+                        .stroke(
+                            Color.accentColor,
+                            style: StrokeStyle(lineWidth: 5, lineCap: .round)
+                        )
+                        .rotationEffect(.degrees(-90))
+
+                    Text(viewModel.timeRemainingText)
+                        .font(.system(size: 28, weight: .medium, design: .monospaced))
+                        .foregroundColor(.primary)
+                }
+                .frame(width: 100, height: 100)
             }
 
             Divider()
@@ -58,5 +72,7 @@ struct MenuBarView: View {
         .padding(16)
         .frame(width: 280)
         .environment(\.layoutDirection, .rightToLeft)
+        .onAppear { viewModel.popoverDidShow() }
+        .onDisappear { viewModel.popoverDidClose() }
     }
 }

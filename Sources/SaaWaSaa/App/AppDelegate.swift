@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var overlayVM: OverlayViewModel?
     private var settingsWindow: NSWindow?
     private var cancellables = Set<AnyCancellable>()
+    private var settingsAppearanceCancellable: AnyCancellable?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -64,6 +65,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         appState.breakTimerService.breakStarted()
 
+        if config.soundEnabled {
+            appState.soundService.playBreakStart()
+        }
+
         let vm = OverlayViewModel(
             message: message,
             duration: config.breakDurationSeconds,
@@ -88,11 +93,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func endBreak() {
+        let config = appState.settingsService.configuration
+        if config.soundEnabled {
+            appState.soundService.playBreakEnd()
+        }
+
         appState.overlayWindowService.dismissOverlay(animated: true)
         appState.isBreakActive = false
         overlayVM = nil
 
-        let config = appState.settingsService.configuration
         appState.breakTimerService.breakEnded(nextInterval: config.breakIntervalSeconds)
     }
 
@@ -122,19 +131,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             window.contentView = NSHostingView(rootView: settingsView)
             window.center()
             window.isReleasedWhenClosed = false
-            window.alphaValue = 0.93
             self.settingsWindow = window
 
             let darkMode = appState.settingsService.configuration.darkMode
             window.appearance = NSAppearance(named: darkMode ? .darkAqua : .aqua)
-            appState.settingsService.$configuration
+            settingsAppearanceCancellable = appState.settingsService.$configuration
                 .map(\.darkMode)
                 .removeDuplicates()
                 .receive(on: RunLoop.main)
                 .sink { [weak window] darkMode in
                     window?.appearance = NSAppearance(named: darkMode ? .darkAqua : .aqua)
                 }
-                .store(in: &cancellables)
 
             window.makeKeyAndOrderFront(nil)
         }

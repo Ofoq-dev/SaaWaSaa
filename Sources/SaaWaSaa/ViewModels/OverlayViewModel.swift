@@ -14,6 +14,7 @@ final class OverlayViewModel: ObservableObject {
     private var totalDuration: TimeInterval
     private var endDate: Date
     private var displayTimer: Timer?
+    private var isCompleted = false
 
     init(
         message: MotivationalMessage,
@@ -51,9 +52,9 @@ final class OverlayViewModel: ObservableObject {
                 self.displayTimer = nil
                 self.progress = 0
                 self.timeRemainingText = "0:00"
-                DispatchQueue.main.async {
-                    onComplete()
-                }
+                guard !self.isCompleted else { return }
+                self.isCompleted = true
+                onComplete()
             } else {
                 self.updateDisplay()
             }
@@ -70,12 +71,16 @@ final class OverlayViewModel: ObservableObject {
     func skip() {
         displayTimer?.invalidate()
         displayTimer = nil
+        guard !isCompleted else { return }
+        isCompleted = true
         onSkip()
     }
 
     func snooze() {
         displayTimer?.invalidate()
         displayTimer = nil
+        guard !isCompleted else { return }
+        isCompleted = true
         onSnooze()
     }
 }

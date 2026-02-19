@@ -4,6 +4,7 @@ import AppKit
 
 final class BreakTimerViewModel: ObservableObject {
     @Published var timeRemainingText: String = "--:--"
+    @Published var progress: Double = 0.0
     @Published var isPaused: Bool = false
     @Published var isRunning: Bool = false
 
@@ -11,16 +12,19 @@ final class BreakTimerViewModel: ObservableObject {
     private let onTriggerBreak: () -> Void
     private let onOpenSettings: () -> Void
     private var cancellables = Set<AnyCancellable>()
+    private var isPopoverVisible = false
 
     init(timerService: BreakTimerService, onTriggerBreak: @escaping () -> Void, onOpenSettings: @escaping () -> Void) {
         self.timerService = timerService
         self.onTriggerBreak = onTriggerBreak
         self.onOpenSettings = onOpenSettings
 
-        timerService.$timeRemaining
+        Publishers.CombineLatest(timerService.$timeRemaining, timerService.$totalInterval)
             .receive(on: RunLoop.main)
-            .sink { [weak self] remaining in
-                self?.timeRemainingText = remaining.formattedAsCountdown
+            .sink { [weak self] remaining, total in
+                guard let self, self.isPopoverVisible else { return }
+                self.timeRemainingText = remaining.formattedAsCountdown
+                self.progress = total > 0 ? 1.0 - (remaining / total) : 0.0
             }
             .store(in: &cancellables)
 
@@ -31,6 +35,19 @@ final class BreakTimerViewModel: ObservableObject {
                 self?.isRunning = (state == .running || state == .paused)
             }
             .store(in: &cancellables)
+    }
+
+    func popoverDidShow() {
+        isPopoverVisible = true
+        // Immediately refresh with current values
+        let remaining = timerService.timeRemaining
+        let total = timerService.totalInterval
+        timeRemainingText = remaining.formattedAsCountdown
+        progress = total > 0 ? 1.0 - (remaining / total) : 0.0
+    }
+
+    func popoverDidClose() {
+        isPopoverVisible = false
     }
 
     func togglePause() {

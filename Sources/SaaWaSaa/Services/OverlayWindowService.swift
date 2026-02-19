@@ -3,6 +3,7 @@ import SwiftUI
 
 final class OverlayWindowService {
     private var windows: [NSWindow] = []
+    private var fadingWindows: [NSWindow] = []
 
     func showOverlay(viewModel: OverlayViewModel, onAllScreens: Bool) {
         dismissOverlay(animated: false)
@@ -24,19 +25,29 @@ final class OverlayWindowService {
     }
 
     func dismissOverlay(animated: Bool = true) {
+        // Immediately close any still-fading windows from a previous animated dismiss
+        for window in fadingWindows {
+            window.orderOut(nil)
+        }
+        fadingWindows = []
+
         let windowsToClose = windows
         windows = []
 
         if animated && !windowsToClose.isEmpty {
+            fadingWindows = windowsToClose
             NSAnimationContext.runAnimationGroup({ context in
                 context.duration = Constants.overlayFadeOutDuration
                 context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
                 for window in windowsToClose {
                     window.animator().alphaValue = 0
                 }
-            }, completionHandler: {
+            }, completionHandler: { [weak self] in
                 for window in windowsToClose {
                     window.orderOut(nil)
+                }
+                if self?.fadingWindows.first === windowsToClose.first {
+                    self?.fadingWindows = []
                 }
             })
         } else {

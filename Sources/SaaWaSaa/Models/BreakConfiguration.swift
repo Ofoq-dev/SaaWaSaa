@@ -8,6 +8,7 @@ struct BreakConfiguration: Codable, Equatable {
     var showOnAllScreens: Bool
     var launchAtLogin: Bool
     var darkMode: Bool
+    var soundEnabled: Bool
 
     static let `default` = BreakConfiguration(
         breakIntervalMinutes: Constants.defaultBreakIntervalMinutes,
@@ -16,7 +17,8 @@ struct BreakConfiguration: Codable, Equatable {
         allowSnooze: true,
         showOnAllScreens: true,
         launchAtLogin: false,
-        darkMode: false
+        darkMode: false,
+        soundEnabled: true
     )
 
     var breakIntervalSeconds: TimeInterval {

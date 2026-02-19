@@ -1,8 +1,6 @@
 import SwiftUI
 
 struct GradientBackground: View {
-    @State private var animateGradient = false
-
     var body: some View {
         LinearGradient(
             colors: [
@@ -11,14 +9,9 @@ struct GradientBackground: View {
                 Color(red: 0.0, green: 0.15, blue: 0.25),
                 Color(red: 0.08, green: 0.08, blue: 0.25),
             ],
-            startPoint: animateGradient ? .topLeading : .bottomLeading,
-            endPoint: animateGradient ? .bottomTrailing : .topTrailing
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
         )
         .ignoresSafeArea()
-        .onAppear {
-            withAnimation(.easeInOut(duration: 6.0).repeatForever(autoreverses: true)) {
-                animateGradient.toggle()
-            }
-        }
     }
 }
