@@ -11,7 +11,6 @@ struct OverlayView: View {
 
             VStack(spacing: 32) {
                 Spacer()
-                Spacer()
 
                 MessageCardView(message: viewModel.message)
 
@@ -63,6 +62,7 @@ struct OverlayView: View {
                 .animation(.easeOut(duration: 0.6).delay(0.8), value: buttonsVisible)
                 .onAppear { buttonsVisible = true }
 
+                Spacer()
                 Spacer()
             }
         }

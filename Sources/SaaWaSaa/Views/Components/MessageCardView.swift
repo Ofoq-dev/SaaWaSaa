@@ -15,7 +15,7 @@ struct MessageCardView: View {
                 .frame(width: 40, height: 0.5)
 
             Text(message.text)
-                .font(.system(size: 32, weight: .regular, design: .serif))
+                .font(.custom("Damascus", size: 34))
                 .foregroundColor(Theme.textPrimary)
                 .multilineTextAlignment(.center)
                 .lineSpacing(14)
