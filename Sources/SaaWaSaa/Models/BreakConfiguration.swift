@@ -7,7 +7,6 @@ struct BreakConfiguration: Codable, Equatable {
     var allowSnooze: Bool
     var showOnAllScreens: Bool
     var launchAtLogin: Bool
-    var darkMode: Bool
     var soundEnabled: Bool
 
     static let `default` = BreakConfiguration(
@@ -17,7 +16,6 @@ struct BreakConfiguration: Codable, Equatable {
         allowSnooze: true,
         showOnAllScreens: true,
         launchAtLogin: false,
-        darkMode: false,
         soundEnabled: true
     )
 

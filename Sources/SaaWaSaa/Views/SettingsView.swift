@@ -3,10 +3,6 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var viewModel: SettingsViewModel
 
-    private var colorScheme: ColorScheme {
-        viewModel.darkMode ? .dark : .light
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
 
@@ -49,7 +45,6 @@ struct SettingsView: View {
 
             SectionHeader("النظام")
 
-            ToggleRow(title: "الوضع الليلي", description: "تغيير مظهر القائمة والإعدادات", isOn: $viewModel.darkMode)
             ToggleRow(title: "تشغيل عند بدء الجهاز", description: "فتح التطبيق تلقائياً عند تسجيل الدخول", isOn: $viewModel.launchAtLogin)
 
             Spacer()
@@ -81,7 +76,6 @@ struct SettingsView: View {
         .padding(.horizontal, 36)
         .frame(width: 400, height: 540)
         .environment(\.layoutDirection, .rightToLeft)
-        .preferredColorScheme(colorScheme)
     }
 }
 

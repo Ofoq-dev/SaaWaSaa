@@ -25,22 +25,7 @@ final class MenuBarService: NSObject {
         self.statusItem = statusItem
         self.popover = popover
 
-        // Sync dark mode to popover appearance
-        updateAppearance(darkMode: settingsService.configuration.darkMode)
-        settingsService.$configuration
-            .map(\.darkMode)
-            .removeDuplicates()
-            .receive(on: RunLoop.main)
-            .sink { [weak self] darkMode in
-                self?.updateAppearance(darkMode: darkMode)
-            }
-            .store(in: &cancellables)
-
         setupEventMonitor()
-    }
-
-    private func updateAppearance(darkMode: Bool) {
-        popover?.appearance = NSAppearance(named: darkMode ? .darkAqua : .aqua)
     }
 
     @objc private func togglePopover() {
