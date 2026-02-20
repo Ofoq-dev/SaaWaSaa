@@ -16,5 +16,8 @@ enum Constants {
 
     enum UserDefaultsKeys {
         static let breakConfiguration = "breakConfiguration"
+        static let messageDeck = "messageDeck"
+        static let messageDeckIndex = "messageDeckIndex"
+        static let messageLastCategory = "messageLastCategory"
     }
 }

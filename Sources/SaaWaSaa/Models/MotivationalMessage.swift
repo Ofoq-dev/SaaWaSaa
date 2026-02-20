@@ -6,7 +6,7 @@ struct MotivationalMessage: Identifiable, Equatable {
     let emoji: String
     let category: Category
 
-    enum Category: CaseIterable {
+    enum Category: String, CaseIterable {
         case original
         case health
         case spirituality
