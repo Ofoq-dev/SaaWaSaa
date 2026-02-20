@@ -11,6 +11,8 @@ make bundle       # build + create SaaWaSaa.app bundle
 make run-bundle   # build + create bundle + open app
 make clean        # remove .build/ and SaaWaSaa.app
 swift build       # debug build
+swift test        # run all tests
+swift test --filter MessageServiceTests/testNoCategoryBackToBack  # run a single test
 ```
 
 No Xcode required — builds with Swift CLI + SPM only (Swift 6.2+, macOS 13+).
@@ -46,4 +48,5 @@ SaaWaSaa (ساعة وساعة) is a macOS menu bar break reminder app. It runs a
 
 - `SaaWaSaaApp.body` has an empty `Settings` scene — all real UI is managed by `AppDelegate`. Don't add scenes there.
 - The `isBreakActive` flag on `AppState` prevents double break triggers from race conditions between timer expiry and manual trigger.
-- `MessageService` tracks `lastCategory` to ensure consecutive messages come from different categories (original, health, spirituality, productivity).
+- `MessageService` uses a **shuffle bag** (deck of all message IDs, reshuffled when exhausted) so every message appears once before any repeats. `fixCategoryAdjacency` post-processes each deck so no two adjacent messages share a category.
+- `MessageService` and `SettingsService` persist state directly to `UserDefaults`. Tests using `MessageService` will read/write real `UserDefaults` — keep this in mind if tests need isolation.
