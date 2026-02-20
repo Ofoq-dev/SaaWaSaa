@@ -6,66 +6,71 @@ struct OverlayView: View {
     @State private var buttonsVisible = false
 
     var body: some View {
-        ZStack {
-            GradientBackground()
+        GeometryReader { geometry in
+            let scale = OverlayScaling.scaleFactor(forScreenHeight: geometry.size.height)
 
-            VStack(spacing: 32) {
-                Spacer()
+            ZStack {
+                GradientBackground()
 
-                MessageCardView(message: viewModel.message)
+                VStack(spacing: 32 * scale) {
+                    Spacer()
 
-                TimerProgressView(
-                    progress: viewModel.progress,
-                    timeText: viewModel.timeRemainingText
-                )
+                    MessageCardView(message: viewModel.message)
 
-                HStack(spacing: 16) {
-                    if viewModel.allowSnooze {
-                        Button(action: { viewModel.snooze() }) {
-                            Text("تأجيل")
-                                .font(.system(size: 16, weight: .regular, design: .serif))
-                                .foregroundColor(Theme.textSecondary)
-                                .padding(.horizontal, 28)
-                                .padding(.vertical, 10)
-                                .background(
-                                    Capsule()
-                                        .fill(Theme.buttonBackground)
-                                        .overlay(
-                                            Capsule()
-                                                .stroke(Theme.buttonBorder, lineWidth: 0.5)
-                                        )
-                                )
+                    TimerProgressView(
+                        progress: viewModel.progress,
+                        timeText: viewModel.timeRemainingText
+                    )
+
+                    HStack(spacing: 16 * scale) {
+                        if viewModel.allowSnooze {
+                            Button(action: { viewModel.snooze() }) {
+                                Text("تأجيل")
+                                    .font(.system(size: 16 * scale, weight: .regular, design: .serif))
+                                    .foregroundColor(Theme.textSecondary)
+                                    .padding(.horizontal, 28 * scale)
+                                    .padding(.vertical, 10 * scale)
+                                    .background(
+                                        Capsule()
+                                            .fill(Theme.buttonBackground)
+                                            .overlay(
+                                                Capsule()
+                                                    .stroke(Theme.buttonBorder, lineWidth: 0.5)
+                                            )
+                                    )
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
-                    }
 
-                    if viewModel.allowSkip {
-                        Button(action: { viewModel.skip() }) {
-                            Text("تخطي")
-                                .font(.system(size: 16, weight: .regular, design: .serif))
-                                .foregroundColor(Theme.textSecondary)
-                                .padding(.horizontal, 28)
-                                .padding(.vertical, 10)
-                                .background(
-                                    Capsule()
-                                        .fill(Theme.buttonBackground)
-                                        .overlay(
-                                            Capsule()
-                                                .stroke(Theme.buttonBorder, lineWidth: 0.5)
-                                        )
-                                )
+                        if viewModel.allowSkip {
+                            Button(action: { viewModel.skip() }) {
+                                Text("تخطي")
+                                    .font(.system(size: 16 * scale, weight: .regular, design: .serif))
+                                    .foregroundColor(Theme.textSecondary)
+                                    .padding(.horizontal, 28 * scale)
+                                    .padding(.vertical, 10 * scale)
+                                    .background(
+                                        Capsule()
+                                            .fill(Theme.buttonBackground)
+                                            .overlay(
+                                                Capsule()
+                                                    .stroke(Theme.buttonBorder, lineWidth: 0.5)
+                                            )
+                                    )
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
+                    .opacity(buttonsVisible ? 1 : 0)
+                    .animation(.easeOut(duration: 0.6).delay(0.8), value: buttonsVisible)
+                    .onAppear { buttonsVisible = true }
+
+                    Spacer()
+                    Spacer()
                 }
-                .opacity(buttonsVisible ? 1 : 0)
-                .animation(.easeOut(duration: 0.6).delay(0.8), value: buttonsVisible)
-                .onAppear { buttonsVisible = true }
-
-                Spacer()
-                Spacer()
             }
+            .environment(\.overlayScale, scale)
+            .environment(\.layoutDirection, .rightToLeft)
         }
-        .environment(\.layoutDirection, .rightToLeft)
     }
 }
