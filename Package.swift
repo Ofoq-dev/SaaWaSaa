@@ -18,10 +18,5 @@ let package = Package(
                 ])
             ]
         ),
-        .testTarget(
-            name: "SaaWaSaaTests",
-            dependencies: ["SaaWaSaa"],
-            path: "Tests/SaaWaSaaTests"
-        ),
     ]
 )

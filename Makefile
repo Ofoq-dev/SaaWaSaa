@@ -1,4 +1,4 @@
-.PHONY: build run clean bundle run-bundle
+.PHONY: build run clean bundle run-bundle test
 
 build:
 	swift build -c release
@@ -23,3 +23,11 @@ bundle: build
 
 run-bundle: bundle
 	open SaaWaSaa.app
+
+test:
+	@swiftc -o .build/test-runner \
+		Sources/SaaWaSaa/Models/MotivationalMessage.swift \
+		Sources/SaaWaSaa/Utilities/Constants.swift \
+		Sources/SaaWaSaa/Services/MessageService.swift \
+		Tests/SaaWaSaaTests/SaaWaSaaTests.swift
+	@.build/test-runner
