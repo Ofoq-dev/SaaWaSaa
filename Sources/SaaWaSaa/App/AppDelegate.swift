@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var breakTimerVM: BreakTimerViewModel!
     private var overlayVM: OverlayViewModel?
     private var settingsWindow: NSWindow?
+    private var previousApp: NSRunningApplication?
     private var cancellables = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -59,6 +60,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard !appState.isBreakActive else { return }
         appState.isBreakActive = true
 
+        previousApp = NSWorkspace.shared.frontmostApplication
+
         let config = appState.settingsService.configuration
         let message = appState.messageService.nextMessage()
 
@@ -97,7 +100,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             appState.soundService.playBreakEnd()
         }
 
-        appState.overlayWindowService.dismissOverlay(animated: true)
+        appState.overlayWindowService.dismissOverlay(animated: true) { [weak self] in
+            self?.restorePreviousApp()
+        }
         appState.isBreakActive = false
         overlayVM = nil
 
@@ -105,12 +110,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func snoozeBreak() {
-        appState.overlayWindowService.dismissOverlay(animated: true)
+        appState.overlayWindowService.dismissOverlay(animated: true) { [weak self] in
+            self?.restorePreviousApp()
+        }
         appState.isBreakActive = false
         overlayVM = nil
 
         let snoozeDuration = TimeInterval(Constants.snoozeDurationMinutes * 60)
         appState.breakTimerService.snooze(duration: snoozeDuration)
+    }
+
+    private func restorePreviousApp() {
+        guard let app = previousApp, !app.isTerminated else {
+            previousApp = nil
+            return
+        }
+        if #available(macOS 14.0, *) {
+            app.activate()
+        } else {
+            app.activate(options: [])
+        }
+        previousApp = nil
     }
 
     private func openSettings() {

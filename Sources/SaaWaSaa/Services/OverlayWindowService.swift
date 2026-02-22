@@ -43,7 +43,7 @@ final class OverlayWindowService: NSObject {
         }
     }
 
-    func dismissOverlay(animated: Bool = true) {
+    func dismissOverlay(animated: Bool = true, completion: (() -> Void)? = nil) {
         activeViewModel = nil
 
         // Immediately close any still-fading windows from a previous animated dismiss
@@ -70,11 +70,13 @@ final class OverlayWindowService: NSObject {
                 if self?.fadingWindows.first === windowsToClose.first {
                     self?.fadingWindows = []
                 }
+                completion?()
             })
         } else {
             for window in windowsToClose {
                 window.orderOut(nil)
             }
+            completion?()
         }
     }
 
