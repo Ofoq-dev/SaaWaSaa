@@ -21,6 +21,7 @@ final class BreakTimerService: ObservableObject {
     private var activityToken: NSObjectProtocol?
     private var cancellables = Set<AnyCancellable>()
     private var pausedTimeRemaining: TimeInterval = 0
+    private var sleepStartDate: Date?
 
     init() {
         setupSleepWakeObservers()
@@ -66,7 +67,9 @@ final class BreakTimerService: ObservableObject {
     }
 
     func snooze(duration: TimeInterval) {
+        let savedInterval = totalInterval
         start(interval: duration)
+        totalInterval = savedInterval
     }
 
     // MARK: - Private
@@ -115,6 +118,7 @@ final class BreakTimerService: ObservableObject {
     private func setupSleepWakeObservers() {
         NSWorkspace.shared.notificationCenter
             .publisher(for: NSWorkspace.willSleepNotification)
+            .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.handleSleep()
             }
@@ -122,6 +126,7 @@ final class BreakTimerService: ObservableObject {
 
         NSWorkspace.shared.notificationCenter
             .publisher(for: NSWorkspace.didWakeNotification)
+            .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.handleWake()
             }
@@ -129,18 +134,31 @@ final class BreakTimerService: ObservableObject {
     }
 
     private func handleSleep() {
-        if state == .running {
+        if state == .running && sleepStartDate == nil {
+            sleepStartDate = Date()
             stopDisplayTimer()
+            endActivity()
         }
     }
 
     private func handleWake() {
         guard state == .running else { return }
 
-        if let nextBreak = nextBreakDate, nextBreak.timeIntervalSinceNow <= 0 {
-            state = .onBreak
-            breakTriggered.send()
-        } else if state == .running {
+        guard let sleepStart = sleepStartDate else {
+            startDisplayTimer()
+            return
+        }
+        sleepStartDate = nil
+
+        let sleepDuration = Date().timeIntervalSince(sleepStart)
+
+        if sleepDuration >= Constants.sleepResetThreshold {
+            start(interval: totalInterval)
+        } else {
+            if let nextBreak = nextBreakDate {
+                nextBreakDate = nextBreak.addingTimeInterval(sleepDuration)
+            }
+            beginActivity()
             startDisplayTimer()
         }
     }
