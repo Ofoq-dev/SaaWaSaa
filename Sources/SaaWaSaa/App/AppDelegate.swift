@@ -100,24 +100,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             appState.soundService.playBreakEnd()
         }
 
-        appState.overlayWindowService.dismissOverlay(animated: true) { [weak self] in
-            self?.restorePreviousApp()
-        }
-        appState.isBreakActive = false
         overlayVM = nil
-
-        appState.breakTimerService.breakEnded(nextInterval: config.breakIntervalSeconds)
+        appState.overlayWindowService.dismissOverlay(animated: true) { [weak self] in
+            guard let self else { return }
+            self.restorePreviousApp()
+            self.appState.isBreakActive = false
+            self.appState.breakTimerService.breakEnded(nextInterval: config.breakIntervalSeconds)
+        }
     }
 
     private func snoozeBreak() {
-        appState.overlayWindowService.dismissOverlay(animated: true) { [weak self] in
-            self?.restorePreviousApp()
-        }
-        appState.isBreakActive = false
         overlayVM = nil
-
-        let snoozeDuration = TimeInterval(Constants.snoozeDurationMinutes * 60)
-        appState.breakTimerService.snooze(duration: snoozeDuration)
+        appState.overlayWindowService.dismissOverlay(animated: true) { [weak self] in
+            guard let self else { return }
+            self.restorePreviousApp()
+            self.appState.isBreakActive = false
+            let snoozeDuration = TimeInterval(Constants.snoozeDurationMinutes * 60)
+            self.appState.breakTimerService.snooze(duration: snoozeDuration)
+        }
     }
 
     private func restorePreviousApp() {
@@ -134,7 +134,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func openSettings() {
-        if let window = settingsWindow, window.isVisible {
+        if let window = settingsWindow {
             window.makeKeyAndOrderFront(nil)
         } else {
             let settingsVM = SettingsViewModel(settingsService: appState.settingsService)
