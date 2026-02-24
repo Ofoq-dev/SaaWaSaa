@@ -10,10 +10,11 @@ make run          # build + run executable directly
 make bundle       # build + create SaaWaSaa.app bundle
 make run-bundle   # build + create bundle + open app
 make clean        # remove .build/ and SaaWaSaa.app
+make test         # compile and run all tests
 swift build       # debug build
-swift test        # run all tests
-swift test --filter MessageServiceTests/testNoCategoryBackToBack  # run a single test
 ```
+
+> **Note:** `swift test` does not work — there is no `.testTarget` in `Package.swift`. Use `make test` which compiles tests directly with `swiftc`.
 
 No Xcode required — builds with Swift CLI + SPM only (Swift 6.2+, macOS 13+).
 

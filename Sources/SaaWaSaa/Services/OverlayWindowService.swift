@@ -6,6 +6,7 @@ final class OverlayWindowService: NSObject {
     private var fadingWindows: [NSWindow] = []
     private var activeViewModel: OverlayViewModel?
     private var activeOnAllScreens = false
+    private var dismissalID: UUID?
 
     override init() {
         super.init()
@@ -45,6 +46,8 @@ final class OverlayWindowService: NSObject {
 
     func dismissOverlay(animated: Bool = true, completion: (() -> Void)? = nil) {
         activeViewModel = nil
+        let currentDismissalID = UUID()
+        dismissalID = currentDismissalID
 
         // Immediately close any still-fading windows from a previous animated dismiss
         for window in fadingWindows {
@@ -67,9 +70,9 @@ final class OverlayWindowService: NSObject {
                 for window in windowsToClose {
                     window.orderOut(nil)
                 }
-                if self?.fadingWindows.first === windowsToClose.first {
-                    self?.fadingWindows = []
-                }
+                // Only run completion if this is still the active dismissal
+                guard let self, self.dismissalID == currentDismissalID else { return }
+                self.fadingWindows = []
                 completion?()
             })
         } else {
