@@ -148,6 +148,7 @@ final class BreakTimerService: ObservableObject {
             if let nextBreak = nextBreakDate, nextBreak.timeIntervalSinceNow <= 0 {
                 start(interval: totalInterval)
             } else {
+                beginActivity()
                 startDisplayTimer()
             }
             return
@@ -158,12 +159,12 @@ final class BreakTimerService: ObservableObject {
 
         if sleepDuration >= Constants.sleepResetThreshold {
             start(interval: totalInterval)
-        } else {
-            if let nextBreak = nextBreakDate {
-                nextBreakDate = nextBreak.addingTimeInterval(sleepDuration)
-            }
+        } else if let nextBreak = nextBreakDate {
+            nextBreakDate = nextBreak.addingTimeInterval(sleepDuration)
             beginActivity()
             startDisplayTimer()
+        } else {
+            start(interval: totalInterval)
         }
     }
 }

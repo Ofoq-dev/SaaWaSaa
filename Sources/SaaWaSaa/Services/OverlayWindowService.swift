@@ -28,7 +28,7 @@ final class OverlayWindowService: NSObject {
         activeViewModel = viewModel
         activeOnAllScreens = onAllScreens
 
-        let screens = onAllScreens ? NSScreen.screens : [NSScreen.main].compactMap { $0 }
+        let screens = onAllScreens ? NSScreen.screens : [NSScreen.main ?? NSScreen.screens.first].compactMap { $0 }
 
         for screen in screens {
             let window = createOverlayWindow(for: screen, viewModel: viewModel)
@@ -86,7 +86,7 @@ final class OverlayWindowService: NSObject {
     @objc private func handleScreenChange() {
         guard let viewModel = activeViewModel else { return }
 
-        let targetScreens = activeOnAllScreens ? NSScreen.screens : [NSScreen.main].compactMap { $0 }
+        let targetScreens = activeOnAllScreens ? NSScreen.screens : [NSScreen.main ?? NSScreen.screens.first].compactMap { $0 }
         let targetFrames = targetScreens.map { $0.frame }
 
         // Remove windows for disconnected screens
