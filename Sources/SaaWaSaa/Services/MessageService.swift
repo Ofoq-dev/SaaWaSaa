@@ -103,6 +103,8 @@ final class MessageService {
         defaults.set(deckIndex, forKey: Constants.UserDefaultsKeys.messageDeckIndex)
         if let cat = lastCategory {
             defaults.set(cat.rawValue, forKey: Constants.UserDefaultsKeys.messageLastCategory)
+        } else {
+            defaults.removeObject(forKey: Constants.UserDefaultsKeys.messageLastCategory)
         }
     }
 
