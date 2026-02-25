@@ -36,8 +36,11 @@ final class SettingsService: ObservableObject {
     }
 
     private func save() {
-        if let data = try? JSONEncoder().encode(configuration) {
+        do {
+            let data = try JSONEncoder().encode(configuration)
             defaults.set(data, forKey: key)
+        } catch {
+            print("Failed to save configuration: \(error)")
         }
     }
 
