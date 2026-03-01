@@ -58,6 +58,10 @@ final class BreakTimerViewModel: ObservableObject {
         }
     }
 
+    func restartTimer() {
+        timerService.start(interval: timerService.totalInterval)
+    }
+
     func triggerBreakNow() {
         onTriggerBreak()
     }
