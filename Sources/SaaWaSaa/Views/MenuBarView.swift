@@ -52,6 +52,14 @@ struct MenuBarView: View {
                     )
                 }
 
+                if viewModel.isRunning {
+                    PopoverButton(
+                        title: "بدء من جديد",
+                        icon: "arrow.counterclockwise",
+                        action: { viewModel.restartTimer() }
+                    )
+                }
+
                 PopoverButton(
                     title: "استراحة الآن",
                     icon: "cup.and.saucer.fill",
