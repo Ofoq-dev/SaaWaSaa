@@ -16,12 +16,14 @@ final class BreakTimerService: ObservableObject {
     @Published private(set) var totalInterval: TimeInterval = 0
 
     let breakTriggered = PassthroughSubject<Void, Never>()
+    let preBreakWarning = PassthroughSubject<Void, Never>()
 
     private var displayTimer: Timer?
     private var activityToken: NSObjectProtocol?
     private var cancellables = Set<AnyCancellable>()
     private var pausedTimeRemaining: TimeInterval = 0
     private var sleepStartDate: Date?
+    private var hasWarnedForCurrentCycle = false
 
     init() {
         setupSleepWakeObservers()
@@ -34,6 +36,7 @@ final class BreakTimerService: ObservableObject {
 
     func start(interval: TimeInterval) {
         totalInterval = interval
+        hasWarnedForCurrentCycle = false
         let target = Date().addingTimeInterval(interval)
         nextBreakDate = target
         state = .running
@@ -97,6 +100,11 @@ final class BreakTimerService: ObservableObject {
             stopDisplayTimer()
             state = .onBreak
             breakTriggered.send()
+        } else if !hasWarnedForCurrentCycle
+            && remaining <= Constants.preBreakWarningSeconds
+            && totalInterval > Constants.preBreakWarningSeconds {
+            hasWarnedForCurrentCycle = true
+            preBreakWarning.send()
         }
     }
 

@@ -38,6 +38,7 @@ struct SettingsView: View {
             ToggleRow(title: "السماح بالتأجيل", description: "تأجيل الاستراحة ٥ دقائق", isOn: $viewModel.allowSnooze)
             ToggleRow(title: "العرض على جميع الشاشات", description: "إظهار الاستراحة على كل الشاشات المتصلة", isOn: $viewModel.showOnAllScreens)
             ToggleRow(title: "تنبيه صوتي", description: "تشغيل صوت عند بدء الاستراحة", isOn: $viewModel.soundEnabled)
+            ToggleRow(title: "تنبيه مسبق", description: "إشعار قبل الاستراحة بخمس دقائق", isOn: $viewModel.notificationEnabled)
 
             SectionDivider()
 
