@@ -1,7 +1,6 @@
 import AppKit
 import SwiftUI
 import Combine
-import UserNotifications
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var appState: AppState!
@@ -43,8 +42,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             .store(in: &cancellables)
 
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
-
         let config = appState.settingsService.configuration
         appState.breakTimerService.start(interval: config.breakIntervalSeconds)
 
@@ -70,7 +67,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard !appState.isBreakActive else { return }
         appState.isBreakActive = true
 
-        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["pre-break-warning"])
         previousApp = NSWorkspace.shared.frontmostApplication
 
         let config = appState.settingsService.configuration
@@ -147,17 +143,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func sendPreBreakNotification() {
         guard appState.settingsService.configuration.notificationEnabled else { return }
 
-        let content = UNMutableNotificationContent()
-        content.title = "ساعة وساعة"
-        content.body = "الاستراحة بعد ٥ دقائق"
-        content.sound = .default
-
-        let request = UNNotificationRequest(
-            identifier: "pre-break-warning",
-            content: content,
-            trigger: nil
-        )
-        UNUserNotificationCenter.current().add(request)
+        let script = NSAppleScript(source: """
+            display notification "الاستراحة بعد ٥ دقائق" with title "ساعة وساعة"
+        """)
+        script?.executeAndReturnError(nil)
     }
 
     private func openSettings() {
@@ -193,3 +182,4 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 }
+
