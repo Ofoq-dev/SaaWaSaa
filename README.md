@@ -1,6 +1,10 @@
-<div dir="rtl">
+<p align="center">
+  <img src="screenshots/icon.png" width="128" alt="SaaWaSaa Icon">
+</p>
 
-# ساعة وساعة (SaaWaSaa)
+<h1 align="center">ساعة وساعة (SaaWaSaa)</h1>
+
+<div dir="rtl">
 
 تطبيق macOS من [Ofoq.dev](https://ofoq.dev) يعمل من شريط القوائم لتذكيرك بأخذ استراحات منتظمة للحفاظ على صحتك الجسدية.
 
@@ -8,7 +12,19 @@
 
 جاءت فكرة التطبيق بسبب العمل من المنزل لساعات طويلة دون حركة، وقد جربنا التطبيقات التي تقوم بعمل منبه لكننا كنا نؤجلها كل مرة بسبب أهمية ما نعمل عليه، ولذلك قمنا ببناء هذا التطبيق عبر [Claude Code](https://claude.ai/code) مع خيار في الإعدادات يمنع تأجيل أو إيقاف الاستراحة بحيث تصبح إجبارية وهذا ما نستخدمه حالياً، حيث نضع فترة العمل المناسبة وفترة الاستراحة الإجبارية المناسبة.
 
-<!-- ![لقطة شاشة](screenshots/preview.png) -->
+</div>
+
+<p align="center">
+  <img src="screenshots/overlay.jpeg" width="700" alt="شاشة الاستراحة">
+</p>
+
+<p align="center">
+  <img src="screenshots/menubar.jpeg" width="280" alt="شريط القوائم">
+  &nbsp;&nbsp;&nbsp;
+  <img src="screenshots/settings.jpeg" width="280" alt="الإعدادات">
+</p>
+
+<div dir="rtl">
 
 ## المميزات
 
