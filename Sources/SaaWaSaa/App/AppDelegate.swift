@@ -140,13 +140,60 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         previousApp = nil
     }
 
+    private var notificationWindow: NSWindow?
+
     private func sendPreBreakNotification() {
         guard appState.settingsService.configuration.notificationEnabled else { return }
 
-        let script = NSAppleScript(source: """
-            display notification "الاستراحة بعد ٥ دقائق" with title "ساعة وساعة"
-        """)
-        script?.executeAndReturnError(nil)
+        NSSound(named: "Ping")?.play()
+        showNotificationWindow()
+    }
+
+    private func showNotificationWindow() {
+        notificationWindow?.close()
+
+        guard let screen = NSScreen.main else { return }
+
+        let width: CGFloat = 320
+        let height: CGFloat = 70
+        let padding: CGFloat = 16
+        let x = screen.visibleFrame.midX - width / 2
+        let y = screen.visibleFrame.maxY - height - padding
+
+        let window = NSWindow(
+            contentRect: NSRect(x: x, y: y, width: width, height: height),
+            styleMask: [.borderless],
+            backing: .buffered,
+            defer: false
+        )
+        window.level = .floating
+        window.backgroundColor = .clear
+        window.isOpaque = false
+        window.hasShadow = true
+        window.collectionBehavior = [.canJoinAllSpaces, .stationary]
+        window.isReleasedWhenClosed = false
+
+        let view = NSHostingView(rootView: PreBreakNotificationView())
+        window.contentView = view
+        window.alphaValue = 0
+
+        window.orderFrontRegardless()
+        notificationWindow = window
+
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.4
+            window.animator().alphaValue = 1
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in
+            NSAnimationContext.runAnimationGroup({ context in
+                context.duration = 0.4
+                window.animator().alphaValue = 0
+            }, completionHandler: {
+                window.close()
+                self?.notificationWindow = nil
+            })
+        }
     }
 
     private func openSettings() {

@@ -19,6 +19,7 @@ bundle: build
 	@cp Sources/SaaWaSaa/Resources/Info.plist SaaWaSaa.app/Contents/
 	@mkdir -p SaaWaSaa.app/Contents/Resources
 	@cp Sources/SaaWaSaa/Resources/AppIcon.icns SaaWaSaa.app/Contents/Resources/
+	@codesign -s - SaaWaSaa.app
 	@echo "Bundle created: SaaWaSaa.app"
 
 run-bundle: bundle
