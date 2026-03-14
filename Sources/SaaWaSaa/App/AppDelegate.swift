@@ -173,7 +173,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.collectionBehavior = [.canJoinAllSpaces, .stationary]
         window.isReleasedWhenClosed = false
 
-        let view = NSHostingView(rootView: PreBreakNotificationView())
+        let view = NSHostingView(rootView: PreBreakNotificationView(onDismiss: { [weak self] in
+            self?.dismissNotificationWindow()
+        }))
         window.contentView = view
         window.alphaValue = 0
 
@@ -186,14 +188,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 20) { [weak self] in
-            NSAnimationContext.runAnimationGroup({ context in
-                context.duration = 0.4
-                window.animator().alphaValue = 0
-            }, completionHandler: {
-                window.close()
-                self?.notificationWindow = nil
-            })
+            self?.dismissNotificationWindow()
         }
+    }
+
+    private func dismissNotificationWindow() {
+        guard let window = notificationWindow else { return }
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = 0.4
+            window.animator().alphaValue = 0
+        }, completionHandler: { [weak self] in
+            window.close()
+            self?.notificationWindow = nil
+        })
     }
 
     private func openSettings() {
