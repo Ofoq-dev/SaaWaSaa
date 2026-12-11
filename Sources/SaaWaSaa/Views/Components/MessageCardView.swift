@@ -4,7 +4,7 @@ struct MessageCardView: View {
     let message: MotivationalMessage
 
     @Environment(\.overlayScale) private var scale
-    @State private var isVisible = false
+    @StateObject private var isVisible = ViewState(false)
 
     var body: some View {
         VStack(spacing: 20 * scale) {
@@ -24,9 +24,9 @@ struct MessageCardView: View {
                 .environment(\.layoutDirection, .rightToLeft)
         }
         .padding(.horizontal, 60 * scale)
-        .opacity(isVisible ? 1 : 0)
-        .scaleEffect(isVisible ? 1 : 0.96)
-        .animation(.easeOut(duration: 1.0).delay(0.3), value: isVisible)
-        .onAppear { isVisible = true }
+        .opacity(isVisible.value ? 1 : 0)
+        .scaleEffect(isVisible.value ? 1 : 0.96)
+        .animation(.easeOut(duration: 1.0).delay(0.3), value: isVisible.value)
+        .onAppear { isVisible.value = true }
     }
 }

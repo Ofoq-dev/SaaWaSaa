@@ -6,7 +6,7 @@ struct PopoverButton: View {
     let action: () -> Void
     var isDestructive: Bool = false
 
-    @State private var isHovered = false
+    @StateObject private var isHovered = ViewState(false)
 
     var body: some View {
         Button(action: action) {
@@ -18,12 +18,12 @@ struct PopoverButton: View {
                 .padding(.horizontal, 10)
                 .background(
                     RoundedRectangle(cornerRadius: 6)
-                        .fill(isHovered ? Color.primary.opacity(0.06) : Color.clear)
+                        .fill(isHovered.value ? Color.primary.opacity(0.06) : Color.clear)
                 )
         }
         .buttonStyle(.plain)
         .onHover { hovering in
-            isHovered = hovering
+            isHovered.value = hovering
         }
     }
 }

@@ -3,8 +3,8 @@ import SwiftUI
 struct OverlayView: View {
     @ObservedObject var viewModel: OverlayViewModel
 
-    @State private var buttonsVisible = false
-    @State private var showingEmergencyConfirm = false
+    @StateObject private var buttonsVisible = ViewState(false)
+    @StateObject private var showingEmergencyConfirm = ViewState(false)
 
     var body: some View {
         GeometryReader { geometry in
@@ -62,9 +62,9 @@ struct OverlayView: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    .opacity(buttonsVisible ? 1 : 0)
-                    .animation(.easeOut(duration: 0.6).delay(0.8), value: buttonsVisible)
-                    .onAppear { buttonsVisible = true }
+                    .opacity(buttonsVisible.value ? 1 : 0)
+                    .animation(.easeOut(duration: 0.6).delay(0.8), value: buttonsVisible.value)
+                    .onAppear { buttonsVisible.value = true }
 
                     Spacer()
                     Spacer()
@@ -76,33 +76,33 @@ struct OverlayView: View {
                     HStack {
                         Spacer()
                         EmergencyExitButton(scale: scale) {
-                            showingEmergencyConfirm = true
+                            showingEmergencyConfirm.value = true
                         }
-                        .opacity(buttonsVisible ? 0.7 : 0)
-                        .animation(.easeOut(duration: 0.6).delay(1.4), value: buttonsVisible)
+                        .opacity(buttonsVisible.value ? 0.7 : 0)
+                        .animation(.easeOut(duration: 0.6).delay(1.4), value: buttonsVisible.value)
                         .padding(20 * scale)
                     }
                 }
                 .environment(\.layoutDirection, .leftToRight)
 
                 // Confirmation overlay
-                if showingEmergencyConfirm {
+                if showingEmergencyConfirm.value {
                     EmergencyConfirmationOverlay(
                         scale: scale,
                         onConfirm: {
-                            showingEmergencyConfirm = false
+                            showingEmergencyConfirm.value = false
                             viewModel.snooze()
                         },
                         onCancel: {
-                            showingEmergencyConfirm = false
+                            showingEmergencyConfirm.value = false
                         }
                     )
                     .transition(.opacity.combined(with: .scale(scale: 0.96)))
                 }
             }
-            .animation(.easeOut(duration: 0.25), value: showingEmergencyConfirm)
+            .animation(.easeOut(duration: 0.25), value: showingEmergencyConfirm.value)
             .onChange(of: viewModel.progress) { newValue in
-                if newValue == 0 { showingEmergencyConfirm = false }
+                if newValue == 0 { showingEmergencyConfirm.value = false }
             }
             .environment(\.overlayScale, scale)
             .environment(\.layoutDirection, .rightToLeft)
@@ -115,7 +115,7 @@ struct OverlayView: View {
 private struct EmergencyExitButton: View {
     let scale: CGFloat
     let action: () -> Void
-    @State private var isHovered = false
+    @StateObject private var isHovered = ViewState(false)
 
     var body: some View {
         Button(action: action) {
@@ -129,11 +129,11 @@ private struct EmergencyExitButton: View {
                         .fill(Theme.buttonBackground)
                         .overlay(Circle().stroke(Theme.buttonBorder, lineWidth: 0.5))
                 )
-                .scaleEffect(isHovered ? 1.15 : 1.0)
-                .animation(.easeOut(duration: 0.15), value: isHovered)
+                .scaleEffect(isHovered.value ? 1.15 : 1.0)
+                .animation(.easeOut(duration: 0.15), value: isHovered.value)
         }
         .buttonStyle(.plain)
-        .onHover { hovering in isHovered = hovering }
+        .onHover { hovering in isHovered.value = hovering }
     }
 }
 
