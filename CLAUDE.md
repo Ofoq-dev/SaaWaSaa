@@ -47,6 +47,7 @@ SaaWaSaa (ساعة وساعة) is a macOS menu bar break reminder app. It runs a
 
 ## Gotchas
 
+- **Never use `@State`** (or other SwiftUI macros like `#Preview`, `@Entry`). Since the macOS 27 SDK, `@State` is a macro whose plugin (`SwiftUIMacros`) ships only with Xcode, so the build fails with Command Line Tools alone. For local view state use `@StateObject private var x = ViewState(false)` and read/write `x.value` (see `Utilities/ViewState.swift`).
 - `SaaWaSaaApp.body` has an empty `Settings` scene — all real UI is managed by `AppDelegate`. Don't add scenes there.
 - The `isBreakActive` flag on `AppState` prevents double break triggers from race conditions between timer expiry and manual trigger.
 - `MessageService` uses a **shuffle bag** (deck of all message IDs, reshuffled when exhausted) so every message appears once before any repeats. `fixCategoryAdjacency` post-processes each deck so no two adjacent messages share a category.
