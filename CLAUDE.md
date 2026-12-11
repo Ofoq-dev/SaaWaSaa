@@ -51,4 +51,4 @@ SaaWaSaa (ساعة وساعة) is a macOS menu bar break reminder app. It runs a
 - `SaaWaSaaApp.body` has an empty `Settings` scene — all real UI is managed by `AppDelegate`. Don't add scenes there.
 - The `isBreakActive` flag on `AppState` prevents double break triggers from race conditions between timer expiry and manual trigger.
 - `MessageService` uses a **shuffle bag** (deck of all message IDs, reshuffled when exhausted) so every message appears once before any repeats. `fixCategoryAdjacency` post-processes each deck so no two adjacent messages share a category.
-- `MessageService` and `SettingsService` persist state directly to `UserDefaults`. Tests using `MessageService` will read/write real `UserDefaults` — keep this in mind if tests need isolation.
+- `MessageService` and `SettingsService` persist state to `UserDefaults`. `MessageService(defaults:)` accepts an injected `UserDefaults`; the test runner gives each test a fresh suite (deleted afterwards), so tests never depend on earlier runs. New tests must use the `defaults` passed into `test(_:_:)`, never `.standard`.

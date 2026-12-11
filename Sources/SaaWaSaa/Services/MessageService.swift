@@ -4,9 +4,10 @@ final class MessageService {
     private var deck: [Int]
     private var deckIndex: Int
     private var lastCategory: MotivationalMessage.Category?
+    private let defaults: UserDefaults
 
-    init() {
-        let defaults = UserDefaults.standard
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
 
         if let savedDeck = defaults.array(forKey: Constants.UserDefaultsKeys.messageDeck) as? [Int],
            MessageService.isValidDeck(savedDeck) {
@@ -98,7 +99,6 @@ final class MessageService {
     // MARK: - Persistence
 
     private func persist() {
-        let defaults = UserDefaults.standard
         defaults.set(deck, forKey: Constants.UserDefaultsKeys.messageDeck)
         defaults.set(deckIndex, forKey: Constants.UserDefaultsKeys.messageDeckIndex)
         if let cat = lastCategory {
