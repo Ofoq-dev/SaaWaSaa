@@ -10,8 +10,11 @@ make run          # build + run executable directly
 make bundle       # build + create SaaWaSaa.app bundle
 make run-bundle   # build + create bundle + open app
 make clean        # remove .build/ and SaaWaSaa.app
+make test         # compile and run all tests
 swift build       # debug build
 ```
+
+> **Note:** `swift test` does not work — there is no `.testTarget` in `Package.swift`. Use `make test` which compiles tests directly with `swiftc`.
 
 No Xcode required — builds with Swift CLI + SPM only (Swift 6.2+, macOS 13+).
 
@@ -44,6 +47,8 @@ SaaWaSaa (ساعة وساعة) is a macOS menu bar break reminder app. It runs a
 
 ## Gotchas
 
+- **Never use `@State`** (or other SwiftUI macros like `#Preview`, `@Entry`). Since the macOS 27 SDK, `@State` is a macro whose plugin (`SwiftUIMacros`) ships only with Xcode, so the build fails with Command Line Tools alone. For local view state use `@StateObject private var x = ViewState(false)` and read/write `x.value` (see `Utilities/ViewState.swift`).
 - `SaaWaSaaApp.body` has an empty `Settings` scene — all real UI is managed by `AppDelegate`. Don't add scenes there.
 - The `isBreakActive` flag on `AppState` prevents double break triggers from race conditions between timer expiry and manual trigger.
-- `MessageService` tracks `lastCategory` to ensure consecutive messages come from different categories (original, health, spirituality, productivity).
+- `MessageService` uses a **shuffle bag** (deck of all message IDs, reshuffled when exhausted) so every message appears once before any repeats. `fixCategoryAdjacency` post-processes each deck so no two adjacent messages share a category.
+- `MessageService` and `SettingsService` persist state to `UserDefaults`. `MessageService(defaults:)` accepts an injected `UserDefaults`; the test runner gives each test a fresh suite (deleted afterwards), so tests never depend on earlier runs. New tests must use the `defaults` passed into `test(_:_:)`, never `.standard`.

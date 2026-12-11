@@ -16,11 +16,14 @@ final class BreakTimerService: ObservableObject {
     @Published private(set) var totalInterval: TimeInterval = 0
 
     let breakTriggered = PassthroughSubject<Void, Never>()
+    let preBreakWarning = PassthroughSubject<Void, Never>()
 
     private var displayTimer: Timer?
     private var activityToken: NSObjectProtocol?
     private var cancellables = Set<AnyCancellable>()
     private var pausedTimeRemaining: TimeInterval = 0
+    private var sleepStartDate: Date?
+    private var hasWarnedForCurrentCycle = false
 
     init() {
         setupSleepWakeObservers()
@@ -33,6 +36,7 @@ final class BreakTimerService: ObservableObject {
 
     func start(interval: TimeInterval) {
         totalInterval = interval
+        hasWarnedForCurrentCycle = false
         let target = Date().addingTimeInterval(interval)
         nextBreakDate = target
         state = .running
@@ -66,7 +70,12 @@ final class BreakTimerService: ObservableObject {
     }
 
     func snooze(duration: TimeInterval) {
+        let savedInterval = totalInterval
         start(interval: duration)
+        totalInterval = savedInterval
+        // The snooze is already within the warning window and the user just chose it,
+        // so skip the "break in 5 minutes" notice (it would fire on the next tick).
+        hasWarnedForCurrentCycle = true
     }
 
     // MARK: - Private
@@ -94,6 +103,11 @@ final class BreakTimerService: ObservableObject {
             stopDisplayTimer()
             state = .onBreak
             breakTriggered.send()
+        } else if !hasWarnedForCurrentCycle
+            && remaining <= Constants.preBreakWarningSeconds
+            && totalInterval > Constants.preBreakWarningSeconds {
+            hasWarnedForCurrentCycle = true
+            preBreakWarning.send()
         }
     }
 
@@ -115,6 +129,7 @@ final class BreakTimerService: ObservableObject {
     private func setupSleepWakeObservers() {
         NSWorkspace.shared.notificationCenter
             .publisher(for: NSWorkspace.willSleepNotification)
+            .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.handleSleep()
             }
@@ -122,6 +137,7 @@ final class BreakTimerService: ObservableObject {
 
         NSWorkspace.shared.notificationCenter
             .publisher(for: NSWorkspace.didWakeNotification)
+            .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 self?.handleWake()
             }
@@ -129,19 +145,37 @@ final class BreakTimerService: ObservableObject {
     }
 
     private func handleSleep() {
-        if state == .running {
+        if state == .running && sleepStartDate == nil {
+            sleepStartDate = Date()
             stopDisplayTimer()
+            endActivity()
         }
     }
 
     private func handleWake() {
         guard state == .running else { return }
 
-        if let nextBreak = nextBreakDate, nextBreak.timeIntervalSinceNow <= 0 {
-            state = .onBreak
-            breakTriggered.send()
-        } else if state == .running {
+        guard let sleepStart = sleepStartDate else {
+            if let nextBreak = nextBreakDate, nextBreak.timeIntervalSinceNow <= 0 {
+                start(interval: totalInterval)
+            } else {
+                beginActivity()
+                startDisplayTimer()
+            }
+            return
+        }
+        sleepStartDate = nil
+
+        let sleepDuration = Date().timeIntervalSince(sleepStart)
+
+        if sleepDuration >= Constants.sleepResetThreshold {
+            start(interval: totalInterval)
+        } else if let nextBreak = nextBreakDate {
+            nextBreakDate = nextBreak.addingTimeInterval(sleepDuration)
+            beginActivity()
             startDisplayTimer()
+        } else {
+            start(interval: totalInterval)
         }
     }
 }

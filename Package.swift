@@ -1,4 +1,4 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 import PackageDescription
 
 let package = Package(
@@ -9,6 +9,9 @@ let package = Package(
             name: "SaaWaSaa",
             path: "Sources/SaaWaSaa",
             exclude: ["Resources/Info.plist", "Resources/AppIcon.icns"],
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ],
             linkerSettings: [
                 .unsafeFlags([
                     "-Xlinker", "-sectcreate",
@@ -17,11 +20,6 @@ let package = Package(
                     "-Xlinker", "Sources/SaaWaSaa/Resources/Info.plist"
                 ])
             ]
-        ),
-        .testTarget(
-            name: "SaaWaSaaTests",
-            dependencies: ["SaaWaSaa"],
-            path: "Tests/SaaWaSaaTests"
         ),
     ]
 )

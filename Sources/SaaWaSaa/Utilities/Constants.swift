@@ -13,8 +13,13 @@ enum Constants {
     static let availableDurations: [Int] = [1, 2, 3, 5, 10, 15, 30]
 
     static let snoozeDurationMinutes: Int = 5
+    static let preBreakWarningSeconds: TimeInterval = 300.0
+    static let sleepResetThreshold: TimeInterval = 300.0
 
     enum UserDefaultsKeys {
         static let breakConfiguration = "breakConfiguration"
+        static let messageDeck = "messageDeck"
+        static let messageDeckIndex = "messageDeckIndex"
+        static let messageLastCategory = "messageLastCategory"
     }
 }
