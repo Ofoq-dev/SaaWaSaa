@@ -73,6 +73,9 @@ final class BreakTimerService: ObservableObject {
         let savedInterval = totalInterval
         start(interval: duration)
         totalInterval = savedInterval
+        // The snooze is already within the warning window and the user just chose it,
+        // so skip the "break in 5 minutes" notice (it would fire on the next tick).
+        hasWarnedForCurrentCycle = true
     }
 
     // MARK: - Private
