@@ -1,6 +1,23 @@
 import Foundation
 import Combine
 
+/// In-memory stand-in for the system login item, with switchable failure.
+final class FakeLoginItems: LoginItemService {
+    var isEnabled = false
+    var failRegister = false
+
+    struct RegisterFailed: Error {}
+
+    func register() throws {
+        if failRegister { throw RegisterFailed() }
+        isEnabled = true
+    }
+
+    func unregister() throws {
+        isEnabled = false
+    }
+}
+
 @main
 enum TestRunner {
     static var passed = 0
@@ -143,6 +160,47 @@ enum TestRunner {
                 timer.snooze(duration: TimeInterval(Constants.snoozeDurationMinutes * 60))
             }
             expect(warnings == 0, "Expected no pre-break warning after snooze, got \(warnings)")
+        }
+
+        test("Launch at login turns on when registration succeeds") { defaults in
+            let loginItems = FakeLoginItems()
+            let service = SettingsService(defaults: defaults, loginItems: loginItems)
+            var config = service.configuration
+            config.launchAtLogin = true
+            service.update(config)
+            expect(service.configuration.launchAtLogin, "Expected launchAtLogin on after successful register")
+        }
+
+        test("Launch at login stays off when registration fails") { defaults in
+            let loginItems = FakeLoginItems()
+            loginItems.failRegister = true
+            let service = SettingsService(defaults: defaults, loginItems: loginItems)
+            var config = service.configuration
+            config.launchAtLogin = true
+            service.update(config)
+            expect(!service.configuration.launchAtLogin, "Expected launchAtLogin off after failed register")
+        }
+
+        test("Settings toggle reverts when enabling launch at login fails") { defaults in
+            let loginItems = FakeLoginItems()
+            loginItems.failRegister = true
+            let service = SettingsService(defaults: defaults, loginItems: loginItems)
+            let viewModel = SettingsViewModel(settingsService: service)
+
+            viewModel.launchAtLogin = true
+            // Let the 300 ms auto-save debounce and main-queue deliveries run.
+            RunLoop.main.run(until: Date().addingTimeInterval(1.0))
+
+            expect(!service.configuration.launchAtLogin, "Service should keep launchAtLogin off")
+            expect(!viewModel.launchAtLogin, "Toggle should revert to off, got on")
+        }
+
+        test("Sync picks up launch at login changed in System Settings") { defaults in
+            let loginItems = FakeLoginItems()
+            let service = SettingsService(defaults: defaults, loginItems: loginItems)
+            loginItems.isEnabled = true
+            service.syncLaunchAtLogin()
+            expect(service.configuration.launchAtLogin, "Expected sync to pick up enabled login item")
         }
 
         print("\nResults: \(passed) passed, \(failed) failed")
