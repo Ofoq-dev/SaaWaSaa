@@ -30,5 +30,6 @@ test:
 		Sources/SaaWaSaa/Models/MotivationalMessage.swift \
 		Sources/SaaWaSaa/Utilities/Constants.swift \
 		Sources/SaaWaSaa/Services/MessageService.swift \
+		Sources/SaaWaSaa/Services/BreakTimerService.swift \
 		Tests/SaaWaSaaTests/SaaWaSaaTests.swift
 	@.build/test-runner

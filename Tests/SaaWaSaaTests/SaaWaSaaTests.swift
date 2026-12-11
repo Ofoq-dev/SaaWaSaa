@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 
 @main
 enum TestRunner {
@@ -31,6 +32,17 @@ enum TestRunner {
             currentTestFailures += 1
             return
         }
+    }
+
+    /// Performs `action`, then runs the main run loop long enough for the
+    /// timer's 1-second ticks to fire, and returns how many warnings were sent.
+    static func countPreBreakWarnings(of timer: BreakTimerService, after action: () -> Void) -> Int {
+        var count = 0
+        let subscription = timer.preBreakWarning.sink { count += 1 }
+        action()
+        RunLoop.main.run(until: Date().addingTimeInterval(2.5))
+        subscription.cancel()
+        return count
     }
 
     static func main() {
@@ -112,6 +124,25 @@ enum TestRunner {
             }
 
             expect(seenIDs.count == catalogSize, "Expected \(catalogSize) unique messages across relaunch, got \(seenIDs.count)")
+        }
+
+        test("Pre-break warning fires once near the end of a normal cycle") { _ in
+            let timer = BreakTimerService()
+            let warnings = countPreBreakWarnings(of: timer) {
+                // Just over the warning window, so the threshold is crossed within ~1s.
+                timer.start(interval: Constants.preBreakWarningSeconds + 1)
+            }
+            expect(warnings == 1, "Expected 1 pre-break warning, got \(warnings)")
+        }
+
+        test("No pre-break warning right after snooze") { _ in
+            let timer = BreakTimerService()
+            timer.start(interval: TimeInterval(Constants.defaultBreakIntervalMinutes * 60))
+            timer.breakStarted()
+            let warnings = countPreBreakWarnings(of: timer) {
+                timer.snooze(duration: TimeInterval(Constants.snoozeDurationMinutes * 60))
+            }
+            expect(warnings == 0, "Expected no pre-break warning after snooze, got \(warnings)")
         }
 
         print("\nResults: \(passed) passed, \(failed) failed")
