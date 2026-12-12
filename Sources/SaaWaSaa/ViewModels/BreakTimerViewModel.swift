@@ -7,6 +7,8 @@ final class BreakTimerViewModel: ObservableObject {
     @Published var progress: Double = 0.0
     @Published var isPaused: Bool = false
     @Published var isRunning: Bool = false
+    /// Newer version on GitHub, shown as a row in the popover.
+    @Published var availableUpdate: String?
 
     private let timerService: BreakTimerService
     private let onTriggerBreak: () -> Void
@@ -14,7 +16,12 @@ final class BreakTimerViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     private var isPopoverVisible = false
 
-    init(timerService: BreakTimerService, onTriggerBreak: @escaping () -> Void, onOpenSettings: @escaping () -> Void) {
+    init(
+        timerService: BreakTimerService,
+        updateCheckService: UpdateCheckService,
+        onTriggerBreak: @escaping () -> Void,
+        onOpenSettings: @escaping () -> Void
+    ) {
         self.timerService = timerService
         self.onTriggerBreak = onTriggerBreak
         self.onOpenSettings = onOpenSettings
@@ -26,6 +33,11 @@ final class BreakTimerViewModel: ObservableObject {
                 self.timeRemainingText = remaining.formattedAsCountdown
                 self.progress = total > 0 ? min(1, max(0, 1.0 - (remaining / total))) : 0.0
             }
+            .store(in: &cancellables)
+
+        updateCheckService.$availableVersion
+            .receive(on: RunLoop.main)
+            .sink { [weak self] version in self?.availableUpdate = version }
             .store(in: &cancellables)
 
         timerService.$state
@@ -68,6 +80,10 @@ final class BreakTimerViewModel: ObservableObject {
 
     func openSettings() {
         onOpenSettings()
+    }
+
+    func openUpdatePage() {
+        NSWorkspace.shared.open(UpdateCheckService.releasesPageURL)
     }
 
     func quit() {

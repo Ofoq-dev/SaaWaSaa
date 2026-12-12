@@ -1,0 +1,45 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SaaWaSaa",
+  "version": "2.0.0",
+  "identifier": "com.ofoq-dev.saawasaa",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src 'self' data:"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi", "deb", "rpm", "appimage"],
+    "publisher": "Ofoq",
+    "homepage": "https://ofoq.dev",
+    "copyright": "Ofoq",
+    "license": "GPL-3.0-only",
+    "category": "Productivity",
+    "shortDescription": "ساعة وساعة — تذكير بالاستراحة",
+    "longDescription": "تطبيق يذكّرك بأخذ استراحة من العمل برسائل تحفيزية من القرآن والسنة وأقوال العلماء.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "linux": {
+      "deb": {
+        "depends": ["libayatana-appindicator3-1"]
+      }
+    },
+    "windows": {
+      "nsis": {
+        "languages": ["Arabic", "English"],
+        "displayLanguageSelector": false
+      }
+    }
+  }
+}

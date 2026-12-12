@@ -63,6 +63,15 @@ enum TestRunner {
     }
 
     static func main() {
+        test("Catalog IDs are unique and every verse names its source") { _ in
+            let ids = MotivationalMessage.catalog.map(\.id)
+            expect(Set(ids).count == ids.count, "Duplicate message IDs in catalog")
+            for message in MotivationalMessage.catalog where message.text.hasPrefix("﴿") {
+                expect(message.text.hasSuffix("﴾"), "Verse \(message.id) is missing its closing bracket")
+                expect(message.source != nil, "Verse \(message.id) has no source")
+            }
+        }
+
         test("All messages shown before any repeat") { defaults in
             let service = MessageService(defaults: defaults)
             let catalogSize = MotivationalMessage.catalog.count
@@ -201,6 +210,14 @@ enum TestRunner {
             loginItems.isEnabled = true
             service.syncLaunchAtLogin()
             expect(service.configuration.launchAtLogin, "Expected sync to pick up enabled login item")
+        }
+
+        test("Update check compares versions numerically") { _ in
+            expect(UpdateCheckService.isVersion("v1.10.0", newerThan: "1.9.0"), "1.10.0 should be newer than 1.9.0")
+            expect(UpdateCheckService.isVersion("2.0", newerThan: "1.9.9"), "2.0 should be newer than 1.9.9")
+            expect(!UpdateCheckService.isVersion("v1.9.0", newerThan: "1.9.0"), "Same version is not newer")
+            expect(!UpdateCheckService.isVersion("1.9", newerThan: "1.9.0"), "1.9 equals 1.9.0")
+            expect(!UpdateCheckService.isVersion("1.8.5", newerThan: "1.9.0"), "Older version is not newer")
         }
 
         print("\nResults: \(passed) passed, \(failed) failed")

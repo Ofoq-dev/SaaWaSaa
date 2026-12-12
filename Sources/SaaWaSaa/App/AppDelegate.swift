@@ -17,6 +17,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         breakTimerVM = BreakTimerViewModel(
             timerService: appState.breakTimerService,
+            updateCheckService: appState.updateCheckService,
             onTriggerBreak: { [weak self] in
                 self?.triggerBreak()
             },
@@ -44,6 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let config = appState.settingsService.configuration
         appState.breakTimerService.start(interval: config.breakIntervalSeconds)
+        appState.updateCheckService.startPeriodicChecks()
 
         // Watch for work interval changes only to restart timer
         appState.settingsService.$configuration

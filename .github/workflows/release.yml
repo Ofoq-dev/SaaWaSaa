@@ -1,0 +1,98 @@
+name: Release
+
+# Push a tag like v2.0.0 (after Scripts/bump-version.sh 2.0.0) to build every platform.
+# The release is created as a DRAFT: check the files, then publish it on GitHub.
+on:
+  push:
+    tags: ["v*"]
+
+# Read-only by default; only the jobs that create or upload to the release get write access.
+permissions:
+  contents: read
+
+jobs:
+  create-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tag matches the app version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          plist=$(grep -A1 CFBundleShortVersionString Sources/SaaWaSaa/Resources/Info.plist | tail -1 | sed -E 's/.*<string>(.*)<\/string>.*/\1/')
+          tauri=$(jq -r .version desktop/src-tauri/tauri.conf.json)
+          echo "tag=$tag Info.plist=$plist tauri.conf.json=$tauri"
+          [ "$tag" = "$plist" ] && [ "$tag" = "$tauri" ] || { echo "::error::Run Scripts/bump-version.sh $tag first"; exit 1; }
+      - name: Create the draft release (download guide + generated changelog)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sed "s/{{TAG}}/$GITHUB_REF_NAME/g" .github/release-notes.md > notes.md
+          gh release create "$GITHUB_REF_NAME" --draft --generate-notes --notes-file notes.md --title "ساعة وساعة $GITHUB_REF_NAME"
+
+  macos:
+    needs: create-release
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: make test
+      - run: make dist
+      - name: Upload SaaWaSaa.dmg and SaaWaSaa.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" SaaWaSaa.dmg SaaWaSaa.zip --clobber
+
+  desktop:
+    needs: create-release
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.platform }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev file patchelf rpm
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: desktop/src-tauri
+      - run: npm ci
+        working-directory: desktop
+      - run: cargo test --locked
+        working-directory: desktop/src-tauri
+      - run: npm run build
+        working-directory: desktop
+      # Stable file names (no version number) so README links like
+      # releases/latest/download/SaaWaSaa-Windows-Setup.exe always point at the newest build.
+      - name: Upload the installers with stable names
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          b=desktop/src-tauri/target/release/bundle
+          mkdir -p upload
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp $b/nsis/*-setup.exe upload/SaaWaSaa-Windows-Setup.exe
+            cp $b/msi/*.msi upload/SaaWaSaa-Windows.msi
+          else
+            cp $b/deb/*.deb upload/SaaWaSaa-Linux.deb
+            cp $b/rpm/*.rpm upload/SaaWaSaa-Linux.rpm
+            cp $b/appimage/*.AppImage upload/SaaWaSaa-Linux.AppImage
+          fi
+          gh release upload "$GITHUB_REF_NAME" upload/* --clobber

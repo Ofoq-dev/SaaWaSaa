@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>ساعة وساعة — الإعدادات</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <header>
+    <h1 class="wordmark">ساعة وساعة</h1>
+  </header>
+
+  <form id="form">
+    <h2>التوقيت</h2>
+    <label class="row">
+      <span class="label"><b>فترة العمل</b><small>مدة التركيز</small></span>
+      <select name="breakIntervalMinutes" data-kind="number"></select>
+    </label>
+    <label class="row">
+      <span class="label"><b>مدة الاستراحة</b><small>مدة شاشة الاستراحة</small></span>
+      <select name="breakDurationMinutes" data-kind="number"></select>
+    </label>
+
+    <hr>
+    <h2>خيارات الاستراحة</h2>
+    <label class="row">
+      <span class="label"><b>السماح بالتخطي</b><small>إمكانية تخطي الاستراحة</small></span>
+      <input type="checkbox" role="switch" name="allowSkip">
+    </label>
+    <label class="row">
+      <span class="label"><b>السماح بالتأجيل</b><small id="snooze-description">تأجيل الاستراحة</small></span>
+      <input type="checkbox" role="switch" name="allowSnooze">
+    </label>
+    <label class="row">
+      <span class="label"><b>العرض على جميع الشاشات</b><small>إظهار الاستراحة على كل الشاشات المتصلة</small></span>
+      <input type="checkbox" role="switch" name="showOnAllScreens">
+    </label>
+    <label class="row">
+      <span class="label"><b>تنبيه صوتي</b><small>تشغيل صوت عند بدء الاستراحة</small></span>
+      <input type="checkbox" role="switch" name="soundEnabled">
+    </label>
+    <label class="row">
+      <span class="label"><b>تنبيه مسبق</b><small id="warning-description">إشعار قبل الاستراحة</small></span>
+      <input type="checkbox" role="switch" name="notificationEnabled">
+    </label>
+
+    <hr>
+    <h2>النظام</h2>
+    <label class="row">
+      <span class="label"><b>تشغيل عند بدء الجهاز</b><small>فتح التطبيق تلقائياً عند تسجيل الدخول</small></span>
+      <input type="checkbox" role="switch" name="launchAtLogin">
+    </label>
+  </form>
+
+  <footer>
+    <p>أفق — تقنية تخدم الإنسان المسلم</p>
+    <a href="#" id="website">ofoq.dev</a>
+    <p class="version" id="version"></p>
+  </footer>
+
+  <script src="settings.js"></script>
+</body>
+</html>
