@@ -15,8 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    outputs:
-      release_id: ${{ steps.create.outputs.release_id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Tag matches the app version
@@ -26,13 +24,12 @@ jobs:
           tauri=$(jq -r .version desktop/src-tauri/tauri.conf.json)
           echo "tag=$tag Info.plist=$plist tauri.conf.json=$tauri"
           [ "$tag" = "$plist" ] && [ "$tag" = "$tauri" ] || { echo "::error::Run Scripts/bump-version.sh $tag first"; exit 1; }
-      - id: create
+      - name: Create the draft release (download guide + generated changelog)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --draft --generate-notes --title "SaaWaSaa $GITHUB_REF_NAME"
-          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name == \"$GITHUB_REF_NAME\") | .id" | head -1)
-          echo "release_id=$id" >> "$GITHUB_OUTPUT"
+          sed "s/{{TAG}}/$GITHUB_REF_NAME/g" .github/release-notes.md > notes.md
+          gh release create "$GITHUB_REF_NAME" --draft --generate-notes --notes-file notes.md --title "ساعة وساعة $GITHUB_REF_NAME"
 
   macos:
     needs: create-release
@@ -79,9 +76,23 @@ jobs:
         working-directory: desktop
       - run: cargo test --locked
         working-directory: desktop/src-tauri
-      - uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0
+      - run: npm run build
+        working-directory: desktop
+      # Stable file names (no version number) so README links like
+      # releases/latest/download/SaaWaSaa-Windows-Setup.exe always point at the newest build.
+      - name: Upload the installers with stable names
+        shell: bash
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-        with:
-          projectPath: desktop
-          releaseId: ${{ needs.create-release.outputs.release_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          b=desktop/src-tauri/target/release/bundle
+          mkdir -p upload
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp $b/nsis/*-setup.exe upload/SaaWaSaa-Windows-Setup.exe
+            cp $b/msi/*.msi upload/SaaWaSaa-Windows.msi
+          else
+            cp $b/deb/*.deb upload/SaaWaSaa-Linux.deb
+            cp $b/rpm/*.rpm upload/SaaWaSaa-Linux.rpm
+            cp $b/appimage/*.AppImage upload/SaaWaSaa-Linux.AppImage
+          fi
+          gh release upload "$GITHUB_REF_NAME" upload/* --clobber
