@@ -77,6 +77,7 @@ struct OverlayView: View {
                 if newValue == 0 { showingEmergencyConfirm.value = false }
             }
             .environment(\.overlayScale, scale)
+            .environment(\.overlayPalette, viewModel.theme.palette)
             .environment(\.layoutDirection, .rightToLeft)
         }
     }
@@ -116,6 +117,8 @@ private struct EmergencyConfirmationOverlay: View {
     let onConfirm: () -> Void
     let onCancel: () -> Void
 
+    @Environment(\.overlayPalette) private var palette
+
     var body: some View {
         ZStack {
             Color.black.opacity(0.65)
@@ -124,7 +127,7 @@ private struct EmergencyConfirmationOverlay: View {
             VStack(spacing: 24 * scale) {
                 Image(systemName: "exclamationmark.triangle")
                     .font(.system(size: 26 * scale, weight: .light))
-                    .foregroundColor(Theme.gold)
+                    .foregroundColor(palette.accent)
 
                 VStack(spacing: 10 * scale) {
                     Text("حالة طارئة؟")
@@ -149,7 +152,7 @@ private struct EmergencyConfirmationOverlay: View {
             .padding(40 * scale)
             .background(
                 RoundedRectangle(cornerRadius: 20 * scale)
-                    .fill(Theme.overlaySurface)
+                    .fill(palette.surface)
                     .overlay(
                         RoundedRectangle(cornerRadius: 20 * scale)
                             .stroke(Theme.cardBorder, lineWidth: 0.5)

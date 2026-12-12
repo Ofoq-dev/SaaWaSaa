@@ -16,6 +16,45 @@ pub const SLEEP_DETECTION_GAP_SECS: u64 = 15;
 
 pub const OVERLAY_FADE_OUT_MS: u64 = 600;
 
+/// Colour scheme of the break overlay. Mirrors `OverlayTheme.swift`; the colours
+/// themselves live in `ui/overlay.css` (`body[data-theme]`).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase", from = "String")]
+pub enum OverlayTheme {
+    #[default]
+    Charcoal,
+    Navy,
+    Forest,
+    Teal,
+    Plum,
+}
+
+impl From<String> for OverlayTheme {
+    /// An unknown value (e.g. from a newer version) falls back to the default.
+    fn from(value: String) -> Self {
+        match value.as_str() {
+            "navy" => Self::Navy,
+            "forest" => Self::Forest,
+            "teal" => Self::Teal,
+            "plum" => Self::Plum,
+            _ => Self::Charcoal,
+        }
+    }
+}
+
+impl OverlayTheme {
+    /// Window colour before the page paints: the first stop of the theme's gradient.
+    pub fn background_rgb(self) -> (u8, u8, u8) {
+        match self {
+            Self::Charcoal => (20, 18, 23),
+            Self::Navy => (13, 13, 51),
+            Self::Forest => (15, 26, 20),
+            Self::Teal => (10, 26, 33),
+            Self::Plum => (26, 18, 33),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct BreakConfiguration {
@@ -27,6 +66,7 @@ pub struct BreakConfiguration {
     pub launch_at_login: bool,
     pub sound_enabled: bool,
     pub notification_enabled: bool,
+    pub overlay_theme: OverlayTheme,
 }
 
 impl Default for BreakConfiguration {
@@ -40,6 +80,7 @@ impl Default for BreakConfiguration {
             launch_at_login: false,
             sound_enabled: true,
             notification_enabled: true,
+            overlay_theme: OverlayTheme::default(),
         }
     }
 }
@@ -65,6 +106,17 @@ mod tests {
         assert_eq!(config.break_interval_minutes, 45);
         assert_eq!(config.break_duration_minutes, DEFAULT_BREAK_DURATION_MINUTES);
         assert!(config.allow_skip);
+    }
+
+    #[test]
+    fn overlay_theme_is_read_and_unknown_values_fall_back() {
+        let config: BreakConfiguration = serde_json::from_str(r#"{"overlayTheme": "navy"}"#).unwrap();
+        assert_eq!(config.overlay_theme, OverlayTheme::Navy);
+        let config: BreakConfiguration =
+            serde_json::from_str(r#"{"breakIntervalMinutes": 30, "overlayTheme": "sunset"}"#).unwrap();
+        assert_eq!(config.break_interval_minutes, 30);
+        assert_eq!(config.overlay_theme, OverlayTheme::Charcoal);
+        assert_eq!(serde_json::to_string(&OverlayTheme::Teal).unwrap(), r#""teal""#);
     }
 
     #[test]

@@ -9,25 +9,9 @@ enum Theme {
     /// Reading face for break messages and overlay controls.
     static let messageFont = "Damascus"
 
-    // MARK: - Overlay Gradient (warm charcoal)
-
-    static let overlayGradient: [Color] = [
-        Color(red: 0.08, green: 0.07, blue: 0.09),
-        Color(red: 0.10, green: 0.09, blue: 0.11),
-        Color(red: 0.07, green: 0.07, blue: 0.08),
-        Color(red: 0.09, green: 0.08, blue: 0.08),
-    ]
-
-    /// Soft lamp light behind the message.
-    static let overlayGlow = gold.opacity(0.09)
-
-    /// Raised surface on the overlay (confirmation card).
-    static let overlaySurface = Color(red: 0.13, green: 0.12, blue: 0.12)
+    // Overlay gradient and accent colours depend on the chosen theme: see `OverlayPalette`.
 
     // MARK: - Accent
-
-    static let gold = Color(red: 0.76, green: 0.65, blue: 0.42)
-    static let goldLight = Color(red: 0.82, green: 0.72, blue: 0.52)
 
     /// Gold that keeps its contrast in both light and dark system appearances
     /// (popover, settings, notification).

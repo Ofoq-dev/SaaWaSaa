@@ -22,7 +22,7 @@ use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 use tauri_plugin_notification::NotificationExt;
 use tauri_plugin_opener::OpenerExt;
 
-use config::BreakConfiguration;
+use config::{BreakConfiguration, OverlayTheme};
 use messages::{Message, MessageDeck};
 use storage::Storage;
 use timer::{BreakTimer, TimerEvent, TimerState};
@@ -31,8 +31,6 @@ const APP_NAME: &str = "ساعة وساعة";
 const OVERLAY_PREFIX: &str = "overlay-";
 const SETTINGS_LABEL: &str = "settings";
 const WEBSITE_URL: &str = "https://ofoq.dev";
-/// Overlay window colour before the page paints (matches the overlay gradient).
-const OVERLAY_BACKGROUND: Color = Color(20, 18, 23, 255);
 /// WebView2 (Windows) arguments: wry's defaults plus autoplay, so the break chime plays without a click.
 /// Every window must use the same arguments, or WebView2 refuses to create the second one.
 const WEBVIEW2_ARGS: &str =
@@ -52,6 +50,7 @@ struct BreakSession {
     allow_skip: bool,
     allow_snooze: bool,
     sound_enabled: bool,
+    theme: OverlayTheme,
 }
 
 struct Inner {
@@ -98,7 +97,7 @@ enum BreakEnd {
 
 fn trigger_break(app: &AppHandle) {
     let core = core_of(app);
-    let (generation, show_on_all_screens) = {
+    let (generation, show_on_all_screens, theme) = {
         let mut inner = core.lock();
         if inner.break_active {
             return;
@@ -119,14 +118,18 @@ fn trigger_break(app: &AppHandle) {
             allow_skip: inner.config.allow_skip,
             allow_snooze: inner.config.allow_snooze,
             sound_enabled: inner.config.sound_enabled,
+            theme: inner.config.overlay_theme,
         });
-        (inner.generation, inner.config.show_on_all_screens)
+        (inner.generation, inner.config.show_on_all_screens, inner.config.overlay_theme)
     };
     refresh_tray(app);
-    open_overlays(app, generation, show_on_all_screens);
+    open_overlays(app, generation, show_on_all_screens, theme);
 }
 
-fn open_overlays(app: &AppHandle, generation: u64, show_on_all_screens: bool) {
+fn open_overlays(app: &AppHandle, generation: u64, show_on_all_screens: bool, theme: OverlayTheme) {
+    // Window colour before the page paints, so the fade-in starts from the theme's colour.
+    let (red, green, blue) = theme.background_rgb();
+    let background = Color(red, green, blue, 255);
     let primary = app.primary_monitor().ok().flatten();
     let monitors = if show_on_all_screens {
         app.available_monitors().unwrap_or_default()
@@ -145,7 +148,7 @@ fn open_overlays(app: &AppHandle, generation: u64, show_on_all_screens: bool) {
             .resizable(false)
             .visible(false)
             .visible_on_all_workspaces(true)
-            .background_color(OVERLAY_BACKGROUND)
+            .background_color(background)
             .additional_browser_args(WEBVIEW2_ARGS)
             .build();
         let window = match window {
@@ -444,7 +447,7 @@ fn open_settings(app: &AppHandle) {
     }
     let result = WebviewWindowBuilder::new(app, SETTINGS_LABEL, WebviewUrl::App("settings.html".into()))
         .title(format!("{APP_NAME} — الإعدادات"))
-        .inner_size(420.0, 620.0)
+        .inner_size(420.0, 700.0)
         .resizable(false)
         .maximizable(false)
         .minimizable(false)
@@ -470,6 +473,7 @@ struct BreakInfo {
     /// Only the overlay on the first screen plays sounds.
     play_sound: bool,
     snooze_minutes: u64,
+    theme: OverlayTheme,
 }
 
 #[tauri::command]
@@ -485,6 +489,7 @@ fn get_break_info(window: WebviewWindow, core: tauri::State<'_, Core>) -> Option
         allow_snooze: session.allow_snooze,
         play_sound: is_primary && session.sound_enabled,
         snooze_minutes: config::SNOOZE_DURATION_SECS / 60,
+        theme: session.theme,
     })
 }
 

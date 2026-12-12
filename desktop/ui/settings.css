@@ -116,6 +116,34 @@ input[type="checkbox"]:checked { background: var(--accent); }
 /* RTL: "on" moves the knob toward the start (left). */
 input[type="checkbox"]:checked::after { transform: translateX(-14px); }
 
+/* Overlay theme swatches: each one's colours come from themes.css via data-theme. */
+
+.swatches { display: flex; gap: 8px; flex: none; }
+
+input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(to bottom right, var(--theme-bg-1), var(--theme-bg-2), var(--theme-bg-3), var(--theme-bg-4));
+  box-shadow: 0 0 0 0.5px var(--control-border);
+  cursor: pointer;
+}
+
+/* The theme's accent colour as a dot in the middle. */
+input[type="radio"]::after {
+  content: "";
+  position: absolute;
+  inset: 7.5px;
+  border-radius: 50%;
+  background: rgb(var(--theme-accent));
+}
+
+input[type="radio"]:checked { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+
 footer {
   margin-top: 22px;
   text-align: center;

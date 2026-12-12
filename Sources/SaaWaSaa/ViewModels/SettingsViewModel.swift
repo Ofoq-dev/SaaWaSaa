@@ -10,6 +10,7 @@ final class SettingsViewModel: ObservableObject {
     @Published var launchAtLogin: Bool
     @Published var soundEnabled: Bool
     @Published var notificationEnabled: Bool
+    @Published var overlayTheme: OverlayTheme
 
     private let settingsService: SettingsService
     private var cancellables = Set<AnyCancellable>()
@@ -26,6 +27,7 @@ final class SettingsViewModel: ObservableObject {
         self.launchAtLogin = config.launchAtLogin
         self.soundEnabled = config.soundEnabled
         self.notificationEnabled = config.notificationEnabled
+        self.overlayTheme = config.overlayTheme
 
         setupAutoSave()
         observeLaunchAtLogin()
@@ -51,11 +53,11 @@ final class SettingsViewModel: ObservableObject {
             $breakIntervalMinutes,
             $breakDurationMinutes,
             Publishers.CombineLatest4($allowSkip, $allowSnooze, $showOnAllScreens, $launchAtLogin),
-            Publishers.CombineLatest($soundEnabled, $notificationEnabled)
+            Publishers.CombineLatest3($soundEnabled, $notificationEnabled, $overlayTheme)
         )
         .dropFirst()
         .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
-        .sink { [weak self] interval, duration, toggles, audio in
+        .sink { [weak self] interval, duration, toggles, extras in
             guard let self else { return }
             let config = BreakConfiguration(
                 breakIntervalMinutes: interval,
@@ -64,8 +66,9 @@ final class SettingsViewModel: ObservableObject {
                 allowSnooze: toggles.1,
                 showOnAllScreens: toggles.2,
                 launchAtLogin: toggles.3,
-                soundEnabled: audio.0,
-                notificationEnabled: audio.1
+                soundEnabled: extras.0,
+                notificationEnabled: extras.1,
+                overlayTheme: extras.2
             )
             self.settingsService.update(config)
         }
