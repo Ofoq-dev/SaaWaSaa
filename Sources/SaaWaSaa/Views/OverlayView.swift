@@ -13,7 +13,7 @@ struct OverlayView: View {
             ZStack {
                 GradientBackground()
 
-                VStack(spacing: 32 * scale) {
+                VStack(spacing: 36 * scale) {
                     Spacer()
 
                     MessageCardView(message: viewModel.message)
@@ -23,43 +23,15 @@ struct OverlayView: View {
                         timeText: viewModel.timeRemainingText
                     )
 
-                    HStack(spacing: 16 * scale) {
+                    HStack(spacing: 14 * scale) {
                         if viewModel.allowSnooze {
-                            Button(action: { viewModel.snooze() }) {
-                                Text("تأجيل")
-                                    .font(.system(size: 16 * scale, weight: .regular, design: .serif))
-                                    .foregroundColor(Theme.textSecondary)
-                                    .padding(.horizontal, 28 * scale)
-                                    .padding(.vertical, 10 * scale)
-                                    .background(
-                                        Capsule()
-                                            .fill(Theme.buttonBackground)
-                                            .overlay(
-                                                Capsule()
-                                                    .stroke(Theme.buttonBorder, lineWidth: 0.5)
-                                            )
-                                    )
-                            }
-                            .buttonStyle(.plain)
+                            Button("تأجيل") { viewModel.snooze() }
+                                .buttonStyle(OverlayPillButtonStyle())
                         }
 
                         if viewModel.allowSkip {
-                            Button(action: { viewModel.skip() }) {
-                                Text("تخطي")
-                                    .font(.system(size: 16 * scale, weight: .regular, design: .serif))
-                                    .foregroundColor(Theme.textSecondary)
-                                    .padding(.horizontal, 28 * scale)
-                                    .padding(.vertical, 10 * scale)
-                                    .background(
-                                        Capsule()
-                                            .fill(Theme.buttonBackground)
-                                            .overlay(
-                                                Capsule()
-                                                    .stroke(Theme.buttonBorder, lineWidth: 0.5)
-                                            )
-                                    )
-                            }
-                            .buttonStyle(.plain)
+                            Button("تخطي") { viewModel.skip() }
+                                .buttonStyle(OverlayPillButtonStyle())
                         }
                     }
                     .opacity(buttonsVisible.value ? 1 : 0)
@@ -121,7 +93,7 @@ private struct EmergencyExitButton: View {
         Button(action: action) {
             Image(systemName: "exclamationmark.triangle")
                 .font(.system(size: 13 * scale, weight: .light))
-                .foregroundColor(Theme.textTertiary)
+                .foregroundColor(isHovered.value ? Theme.textSecondary : Theme.textTertiary)
                 .frame(width: 28 * scale, height: 28 * scale)
                 .contentShape(Circle())
                 .background(
@@ -129,10 +101,10 @@ private struct EmergencyExitButton: View {
                         .fill(Theme.buttonBackground)
                         .overlay(Circle().stroke(Theme.buttonBorder, lineWidth: 0.5))
                 )
-                .scaleEffect(isHovered.value ? 1.15 : 1.0)
                 .animation(.easeOut(duration: 0.15), value: isHovered.value)
         }
         .buttonStyle(.plain)
+        .help("حالة طارئة")
         .onHover { hovering in isHovered.value = hovering }
     }
 }
@@ -146,60 +118,38 @@ private struct EmergencyConfirmationOverlay: View {
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.7)
+            Color.black.opacity(0.65)
                 .ignoresSafeArea()
 
             VStack(spacing: 24 * scale) {
                 Image(systemName: "exclamationmark.triangle")
-                    .font(.system(size: 28 * scale, weight: .light))
-                    .foregroundColor(Theme.gold.opacity(0.8))
+                    .font(.system(size: 26 * scale, weight: .light))
+                    .foregroundColor(Theme.gold)
 
                 VStack(spacing: 10 * scale) {
                     Text("حالة طارئة؟")
-                        .font(.system(size: 22 * scale, weight: .regular, design: .serif))
+                        .font(.custom(Theme.messageFont, size: 22 * scale))
                         .foregroundColor(Theme.textPrimary)
 
                     Text("سيتم تأجيل الاستراحة \(Constants.snoozeDurationMinutes) دقائق.")
-                        .font(.system(size: 15 * scale, weight: .regular, design: .serif))
+                        .font(.custom(Theme.messageFont, size: 15 * scale))
                         .foregroundColor(Theme.textSecondary)
                         .multilineTextAlignment(.center)
                 }
 
                 HStack(spacing: 12 * scale) {
-                    Button(action: onCancel) {
-                        Text("إلغاء")
-                            .font(.system(size: 15 * scale, weight: .regular, design: .serif))
-                            .foregroundColor(Theme.textSecondary)
-                            .padding(.horizontal, 24 * scale)
-                            .padding(.vertical, 10 * scale)
-                            .background(
-                                Capsule()
-                                    .fill(Theme.buttonBackground)
-                                    .overlay(Capsule().stroke(Theme.buttonBorder, lineWidth: 0.5))
-                            )
-                    }
-                    .buttonStyle(.plain)
-                    .keyboardShortcut(.escape, modifiers: [])
+                    Button("إلغاء", action: onCancel)
+                        .buttonStyle(OverlayPillButtonStyle())
+                        .keyboardShortcut(.escape, modifiers: [])
 
-                    Button(action: onConfirm) {
-                        Text("تأجيل الآن")
-                            .font(.system(size: 15 * scale, weight: .medium, design: .serif))
-                            .foregroundColor(Theme.gold)
-                            .padding(.horizontal, 24 * scale)
-                            .padding(.vertical, 10 * scale)
-                            .background(
-                                Capsule()
-                                    .fill(Theme.gold.opacity(0.12))
-                                    .overlay(Capsule().stroke(Theme.gold.opacity(0.35), lineWidth: 0.5))
-                            )
-                    }
-                    .buttonStyle(.plain)
+                    Button("تأجيل الآن", action: onConfirm)
+                        .buttonStyle(OverlayPillButtonStyle(prominent: true))
                 }
             }
             .padding(40 * scale)
             .background(
                 RoundedRectangle(cornerRadius: 20 * scale)
-                    .fill(Color(red: 0.12, green: 0.12, blue: 0.18))
+                    .fill(Theme.overlaySurface)
                     .overlay(
                         RoundedRectangle(cornerRadius: 20 * scale)
                             .stroke(Theme.cardBorder, lineWidth: 0.5)
