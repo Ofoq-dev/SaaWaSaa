@@ -1,14 +1,17 @@
 import Foundation
 import Combine
-import ServiceManagement
 
 final class SettingsService: ObservableObject {
     @Published private(set) var configuration: BreakConfiguration
 
-    private let defaults = UserDefaults.standard
+    private let defaults: UserDefaults
+    private let loginItems: LoginItemService
     private let key = Constants.UserDefaultsKeys.breakConfiguration
 
-    init() {
+    init(defaults: UserDefaults = .standard, loginItems: LoginItemService = SystemLoginItemService()) {
+        self.defaults = defaults
+        self.loginItems = loginItems
+
         if let data = defaults.data(forKey: key),
            let config = try? JSONDecoder().decode(BreakConfiguration.self, from: data) {
             self.configuration = config
@@ -16,22 +19,27 @@ final class SettingsService: ObservableObject {
             self.configuration = .default
         }
 
-        let registered = SMAppService.mainApp.status == .enabled
-        if configuration.launchAtLogin != registered {
-            configuration.launchAtLogin = registered
-            save()
-        }
+        syncLaunchAtLogin()
     }
 
     func update(_ configuration: BreakConfiguration) {
-        let oldConfig = self.configuration
-        self.configuration = configuration
+        var newConfig = configuration
 
-        if oldConfig.launchAtLogin != configuration.launchAtLogin {
-            if !updateLaunchAtLogin(configuration.launchAtLogin) {
-                self.configuration.launchAtLogin = oldConfig.launchAtLogin
-            }
+        if newConfig.launchAtLogin != self.configuration.launchAtLogin {
+            setLaunchAtLogin(newConfig.launchAtLogin)
+            // The system status is the source of truth: it stays unchanged if the call failed.
+            newConfig.launchAtLogin = loginItems.isEnabled
         }
+
+        self.configuration = newConfig
+        save()
+    }
+
+    /// Re-reads the real launch-at-login status, which the user can also change in System Settings.
+    func syncLaunchAtLogin() {
+        let enabled = loginItems.isEnabled
+        guard configuration.launchAtLogin != enabled else { return }
+        configuration.launchAtLogin = enabled
         save()
     }
 
@@ -44,17 +52,15 @@ final class SettingsService: ObservableObject {
         }
     }
 
-    private func updateLaunchAtLogin(_ enabled: Bool) -> Bool {
+    private func setLaunchAtLogin(_ enabled: Bool) {
         do {
             if enabled {
-                try SMAppService.mainApp.register()
+                try loginItems.register()
             } else {
-                try SMAppService.mainApp.unregister()
+                try loginItems.unregister()
             }
-            return true
         } catch {
             print("Failed to update launch at login: \(error)")
-            return false
         }
     }
 }
