@@ -1,4 +1,4 @@
-.PHONY: build run clean bundle run-bundle test
+.PHONY: build run clean bundle run-bundle test messages
 
 build:
 	swift build -c release
@@ -25,9 +25,13 @@ bundle: build
 run-bundle: bundle
 	open SaaWaSaa.app
 
+messages:
+	swift Scripts/generate-messages.swift
+
 test:
 	@swiftc -o .build/test-runner \
 		Sources/SaaWaSaa/Models/MotivationalMessage.swift \
+		Sources/SaaWaSaa/Models/MotivationalMessage+Catalog.swift \
 		Sources/SaaWaSaa/Utilities/Constants.swift \
 		Sources/SaaWaSaa/Services/MessageService.swift \
 		Sources/SaaWaSaa/Services/BreakTimerService.swift \
