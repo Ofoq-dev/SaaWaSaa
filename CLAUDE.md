@@ -9,6 +9,7 @@ make build        # swift build -c release
 make run          # build + run executable directly
 make bundle       # build + create SaaWaSaa.app bundle
 make run-bundle   # build + create bundle + open app
+make dist         # universal (arm64 + x86_64) app → SaaWaSaa.dmg + SaaWaSaa.zip for releases
 make clean        # remove .build/ and SaaWaSaa.app
 make test         # compile and run all tests
 make messages     # regenerate MotivationalMessage+Catalog.swift from Shared/messages.json
@@ -60,6 +61,7 @@ cd desktop/src-tauri && cargo test
 - **Never use `@State`** (or other SwiftUI macros like `#Preview`, `@Entry`). Since the macOS 27 SDK, `@State` is a macro whose plugin (`SwiftUIMacros`) ships only with Xcode, so the build fails with Command Line Tools alone. For local view state use `@StateObject private var x = ViewState(false)` and read/write `x.value` (see `Utilities/ViewState.swift`).
 - `SaaWaSaaApp` is a plain AppKit entry point (`NSApplication.shared` + `AppDelegate`), not a SwiftUI `App`. Don't turn it back into an `App` with a `Settings` scene: on macOS 27 an empty `Settings` scene opens a blank "<App> Settings" window at launch. All real UI is managed by `AppDelegate`.
 - The `isBreakActive` flag on `AppState` prevents double break triggers from race conditions between timer expiry and manual trigger.
+- `UpdateCheckService` reads GitHub's latest release (launch + daily) and shows "تحديث متوفر" in the popover. The popover sizes itself to its content (`sizingOptions = .preferredContentSize`), so don't reintroduce a fixed `contentSize`.
 - `MessageService` uses a **shuffle bag** (deck of all message IDs, reshuffled when exhausted) so every message appears once before any repeats. `fixCategoryAdjacency` post-processes each deck so no two adjacent messages share a category.
 - **Messages live in `Shared/messages.json`** (single source for every platform). `Sources/SaaWaSaa/Models/MotivationalMessage+Catalog.swift` is generated from it — never edit it by hand; edit the JSON and run `make messages`, and commit both files.
 - `MessageService` and `SettingsService` persist state to `UserDefaults`. `MessageService(defaults:)` accepts an injected `UserDefaults`; the test runner gives each test a fresh suite (deleted afterwards), so tests never depend on earlier runs. New tests must use the `defaults` passed into `test(_:_:)`, never `.standard`.

@@ -18,9 +18,11 @@ final class MenuBarService: NSObject {
         }
 
         let popover = NSPopover()
-        popover.contentSize = NSSize(width: 280, height: 380)
         popover.behavior = .transient
-        popover.contentViewController = NSHostingController(rootView: menuBarView)
+        let hostingController = NSHostingController(rootView: menuBarView)
+        // Size the popover to the SwiftUI content, so optional rows (e.g. "update available") fit.
+        hostingController.sizingOptions = .preferredContentSize
+        popover.contentViewController = hostingController
 
         self.statusItem = statusItem
         self.popover = popover
