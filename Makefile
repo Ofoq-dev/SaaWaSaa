@@ -51,6 +51,7 @@ messages:
 	swift Scripts/generate-messages.swift
 
 test:
+	@mkdir -p .build
 	@swiftc -o .build/test-runner \
 		Sources/SaaWaSaa/Models/MotivationalMessage.swift \
 		Sources/SaaWaSaa/Models/MotivationalMessage+Catalog.swift \
