@@ -1,17 +1,24 @@
 import SwiftUI
 
+/// Overlay backdrop: warm charcoal with a soft lamp-like glow behind the message.
 struct GradientBackground: View {
+    @Environment(\.overlayScale) private var scale
+
     var body: some View {
-        LinearGradient(
-            colors: [
-                Color(red: 0.05, green: 0.05, blue: 0.2),
-                Color(red: 0.1, green: 0.05, blue: 0.3),
-                Color(red: 0.0, green: 0.15, blue: 0.25),
-                Color(red: 0.08, green: 0.08, blue: 0.25),
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
+        ZStack {
+            LinearGradient(
+                colors: Theme.overlayGradient,
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+
+            RadialGradient(
+                colors: [Theme.overlayGlow, .clear],
+                center: UnitPoint(x: 0.5, y: 0.42),
+                startRadius: 0,
+                endRadius: 560 * scale
+            )
+        }
         .ignoresSafeArea()
     }
 }

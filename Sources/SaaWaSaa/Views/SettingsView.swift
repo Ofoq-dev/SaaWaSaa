@@ -35,10 +35,10 @@ struct SettingsView: View {
             SectionHeader("خيارات الاستراحة")
 
             ToggleRow(title: "السماح بالتخطي", description: "إمكانية تخطي الاستراحة", isOn: $viewModel.allowSkip)
-            ToggleRow(title: "السماح بالتأجيل", description: "تأجيل الاستراحة ٥ دقائق", isOn: $viewModel.allowSnooze)
+            ToggleRow(title: "السماح بالتأجيل", description: "تأجيل الاستراحة \(Constants.snoozeDurationMinutes) دقائق", isOn: $viewModel.allowSnooze)
             ToggleRow(title: "العرض على جميع الشاشات", description: "إظهار الاستراحة على كل الشاشات المتصلة", isOn: $viewModel.showOnAllScreens)
             ToggleRow(title: "تنبيه صوتي", description: "تشغيل صوت عند بدء الاستراحة", isOn: $viewModel.soundEnabled)
-            ToggleRow(title: "تنبيه مسبق", description: "إشعار قبل الاستراحة بخمس دقائق", isOn: $viewModel.notificationEnabled)
+            ToggleRow(title: "تنبيه مسبق", description: "إشعار قبل الاستراحة بـ\(Int(Constants.preBreakWarningSeconds / 60)) دقائق", isOn: $viewModel.notificationEnabled)
 
             SectionDivider()
 
@@ -52,24 +52,13 @@ struct SettingsView: View {
 
             // MARK: - Footer
 
-            VStack(spacing: 6) {
-                HStack(spacing: 6) {
-                    Rectangle()
-                        .fill(Color.secondary.opacity(0.2))
-                        .frame(width: 20, height: 0.5)
-                    Circle()
-                        .fill(Color.secondary.opacity(0.3))
-                        .frame(width: 3, height: 3)
-                    Rectangle()
-                        .fill(Color.secondary.opacity(0.2))
-                        .frame(width: 20, height: 0.5)
-                }
-
+            VStack(spacing: 4) {
                 Text("أفق — تقنية تخدم الإنسان المسلم")
                     .font(.system(size: 11, weight: .regular, design: .serif))
                     .foregroundColor(.secondary)
                 Link("ofoq.dev", destination: URL(string: "https://ofoq.dev")!)
                     .font(.system(size: 11))
+                    .foregroundColor(Theme.accent)
             }
             .frame(maxWidth: .infinity)
             .padding(.bottom, 12)
@@ -91,10 +80,9 @@ private struct SectionHeader: View {
 
     var body: some View {
         Text(title)
-            .font(.system(size: 11, weight: .medium))
+            .font(.system(size: 12, weight: .semibold))
             .foregroundColor(.secondary)
-            .textCase(.uppercase)
-            .padding(.top, 16)
+            .padding(.top, 18)
             .padding(.bottom, 8)
     }
 }
@@ -114,16 +102,13 @@ private struct ToggleRow: View {
     @Binding var isOn: Bool
 
     var body: some View {
-        Toggle(isOn: $isOn) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.system(size: 13, weight: .semibold))
-                Text(description)
-                    .font(.system(size: 11))
-                    .foregroundColor(.secondary)
-            }
+        SettingsRow(title: title, description: description) {
+            Toggle("", isOn: $isOn)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.small)
+                .tint(Theme.accent)
         }
-        .padding(.vertical, 5)
     }
 }
 
