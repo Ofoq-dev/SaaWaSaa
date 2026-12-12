@@ -53,6 +53,8 @@ cd desktop/src-tauri && cargo test
 2. Commit via a PR to `dev`, merge to `main`, then push the tag `vX.Y.Z`.
 3. `.github/workflows/release.yml` creates a **draft** release and uploads `SaaWaSaa.dmg` / `SaaWaSaa.zip` (macOS) and the Windows/Linux installers. Check them and publish the draft by hand.
 
+For a test build without a release (to send to testers), run `gh workflow run desktop-build.yml --ref dev` and download the Windows/Linux installers from the run's artifacts (`gh run download`).
+
 The DMG/ZIP names are stable so `releases/latest/download/SaaWaSaa.dmg` (README, Homebrew cask in `packaging/homebrew/`) always works.
 
 ## Key Design Decisions
