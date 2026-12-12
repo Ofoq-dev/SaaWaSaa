@@ -37,6 +37,15 @@ SaaWaSaa (ساعة وساعة) is a macOS menu bar break reminder app. It runs a
 
 **Settings changes**: `AppDelegate` watches `settingsService.$configuration.map(\.breakIntervalMinutes).removeDuplicates()` — only work interval changes restart the timer, and only when running (not paused/onBreak).
 
+## Windows & Linux (`desktop/`)
+
+A separate Tauri 2 app (Rust + static HTML/JS, no bundler) — see `desktop/README.md`. It ports the same behaviour: `timer.rs` ↔ `BreakTimerService`, `messages.rs` ↔ `MessageService`, `lib.rs` ↔ `AppDelegate`. Both apps read `Shared/messages.json`. When changing break behaviour, settings or constants, change **both** apps.
+
+```bash
+cd desktop && npm install && npm run dev   # runs on macOS too, for quick iteration
+cd desktop/src-tauri && cargo test
+```
+
 ## Key Design Decisions
 
 - **Info.plist embedding**: Linked into binary via `__sectcreate` linker flags in Package.swift. The Makefile `bundle` target also copies it to `SaaWaSaa.app/Contents/`.
