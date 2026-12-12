@@ -1,0 +1,229 @@
+/* Break overlay. Colours and proportions follow the macOS app (Theme.swift, OverlayView.swift).
+   Everything is sized in --s, the scale for the screen height (1080px = 1, clamped to 0.85–1.5). */
+
+:root {
+  --s: 1;
+  --gold: rgb(194, 166, 107);
+  --gold-light: rgb(209, 184, 133);
+  --text-primary: rgba(255, 255, 255, 0.92);
+  --text-secondary: rgba(255, 255, 255, 0.6);
+  --text-tertiary: rgba(255, 255, 255, 0.35);
+  --button-bg: rgba(255, 255, 255, 0.06);
+  --button-bg-hover: rgba(255, 255, 255, 0.11);
+  --button-border: rgba(255, 255, 255, 0.14);
+  --card-border: rgba(255, 255, 255, 0.1);
+  --surface: rgb(33, 31, 31);
+  --message-font: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+body {
+  background:
+    radial-gradient(circle calc(560px * var(--s)) at 50% 42%, rgba(194, 166, 107, 0.09), transparent),
+    linear-gradient(to bottom right, rgb(20, 18, 23), rgb(26, 23, 28), rgb(18, 18, 20), rgb(23, 20, 20));
+  color: var(--text-primary);
+  font-family: var(--message-font);
+  opacity: 0;
+  transition: opacity 0.8s ease-in-out;
+}
+
+body.visible { opacity: 1; }
+body.ending { opacity: 0; transition-duration: 0.6s; }
+
+.stage {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(36px * var(--s));
+  /* Matches the macOS layout: one spacer above, two below. */
+  padding-bottom: 12vh;
+}
+
+/* Message card */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(22px * var(--s));
+  padding: 0 calc(60px * var(--s));
+  text-align: center;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 1s ease-out 0.3s, transform 1s ease-out 0.3s;
+}
+
+body.visible .card { opacity: 1; transform: none; }
+
+.emoji { font-size: calc(40px * var(--s)); line-height: 1; }
+
+.rule {
+  width: calc(36px * var(--s));
+  height: 1px;
+  background: rgba(194, 166, 107, 0.45);
+}
+
+.text {
+  max-width: calc(820px * var(--s));
+  font-size: calc(34px * var(--s));
+  line-height: 1.75;
+}
+
+.source {
+  margin-top: calc(-6px * var(--s));
+  font-size: calc(17px * var(--s));
+  color: rgba(194, 166, 107, 0.75);
+}
+
+/* Countdown ring */
+
+.timer {
+  position: relative;
+  width: calc(112px * var(--s));
+  height: calc(112px * var(--s));
+}
+
+.timer svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg); /* start at 12 o'clock, run clockwise */
+}
+
+.timer circle {
+  fill: none;
+  stroke-width: 2.23; /* 2.5px at the 112px ring size */
+}
+
+.timer .track { stroke: rgba(255, 255, 255, 0.08); }
+
+.timer .progress {
+  stroke: var(--gold);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.8s ease-in-out;
+}
+
+.time {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  direction: ltr;
+  font-family: system-ui, "Segoe UI", sans-serif;
+  font-size: calc(24px * var(--s));
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Buttons */
+
+.actions {
+  display: flex;
+  gap: calc(14px * var(--s));
+  min-height: calc(44px * var(--s));
+  opacity: 0;
+  transition: opacity 0.6s ease-out 0.8s;
+}
+
+body.visible .actions { opacity: 1; }
+
+.pill {
+  font-family: var(--message-font);
+  font-size: calc(17px * var(--s));
+  color: var(--text-secondary);
+  background: var(--button-bg);
+  border: 0.5px solid var(--button-border);
+  border-radius: 999px;
+  padding: calc(8px * var(--s)) calc(28px * var(--s));
+  cursor: pointer;
+  transition: color 0.15s ease-out, background 0.15s ease-out;
+}
+
+.pill:hover, .pill:focus-visible { color: var(--text-primary); background: var(--button-bg-hover); outline: none; }
+.pill:active { opacity: 0.7; }
+
+.pill.prominent {
+  color: var(--gold);
+  background: rgba(194, 166, 107, 0.12);
+  border-color: rgba(194, 166, 107, 0.35);
+}
+
+.pill.prominent:hover, .pill.prominent:focus-visible { color: var(--gold-light); background: rgba(194, 166, 107, 0.18); }
+
+/* Emergency exit: bottom-right corner regardless of text direction */
+
+.emergency {
+  position: fixed;
+  right: calc(20px * var(--s));
+  bottom: calc(20px * var(--s));
+  width: calc(28px * var(--s));
+  height: calc(28px * var(--s));
+  display: grid;
+  place-items: center;
+  font-size: calc(13px * var(--s));
+  color: var(--text-tertiary);
+  background: var(--button-bg);
+  border: 0.5px solid var(--button-border);
+  border-radius: 50%;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.6s ease-out 1.4s, color 0.15s ease-out;
+}
+
+body.visible .emergency { opacity: 0.7; }
+.emergency:hover { color: var(--text-secondary); }
+
+/* Emergency confirmation */
+
+.confirm {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.65);
+  animation: fade-in 0.25s ease-out;
+}
+
+.confirm[hidden] { display: none; }
+
+.confirm-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(14px * var(--s));
+  padding: calc(40px * var(--s));
+  background: var(--surface);
+  border: 0.5px solid var(--card-border);
+  border-radius: calc(20px * var(--s));
+  text-align: center;
+  animation: pop-in 0.25s ease-out;
+}
+
+.confirm-icon { font-size: calc(26px * var(--s)); color: var(--gold); }
+.confirm-card h2 { font-size: calc(22px * var(--s)); font-weight: normal; }
+.confirm-card p { font-size: calc(16px * var(--s)); color: var(--text-secondary); }
+
+.confirm-actions {
+  display: flex;
+  gap: calc(12px * var(--s));
+  margin-top: calc(10px * var(--s));
+}
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.96); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transform: none; }
+}

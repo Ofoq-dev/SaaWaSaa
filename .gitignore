@@ -7,3 +7,8 @@ SaaWaSaa.app
 xcuserdata/
 *.iconset
 SaaWaSaa.zip
+
+# Tauri desktop app
+desktop/node_modules/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
