@@ -1,13 +1,18 @@
-import SwiftUI
+import AppKit
 
+/// Plain AppKit entry point; all UI is managed by `AppDelegate`.
+///
+/// Not a SwiftUI `App`: on macOS 27 an `App` whose only scene is an empty `Settings`
+/// opens a blank "<App> Settings" window at launch. With no SwiftUI scenes at all,
+/// nothing is shown except the menu bar item.
 @main
-struct SaaWaSaaApp: App {
-    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+enum SaaWaSaaApp {
+    /// Held here because `NSApplication.delegate` is a weak reference.
+    private static let appDelegate = AppDelegate()
 
-    var body: some Scene {
-        // No visible scenes — menu bar and settings window are managed by AppDelegate
-        Settings {
-            EmptyView()
-        }
+    static func main() {
+        let app = NSApplication.shared
+        app.delegate = appDelegate
+        app.run()
     }
 }

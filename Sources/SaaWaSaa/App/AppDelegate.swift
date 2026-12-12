@@ -204,6 +204,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func openSettings() {
+        appState.settingsService.syncLaunchAtLogin()
+
         if let window = settingsWindow {
             window.makeKeyAndOrderFront(nil)
         } else {

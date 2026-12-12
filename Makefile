@@ -31,5 +31,9 @@ test:
 		Sources/SaaWaSaa/Utilities/Constants.swift \
 		Sources/SaaWaSaa/Services/MessageService.swift \
 		Sources/SaaWaSaa/Services/BreakTimerService.swift \
+		Sources/SaaWaSaa/Models/BreakConfiguration.swift \
+		Sources/SaaWaSaa/Services/LoginItemService.swift \
+		Sources/SaaWaSaa/Services/SettingsService.swift \
+		Sources/SaaWaSaa/ViewModels/SettingsViewModel.swift \
 		Tests/SaaWaSaaTests/SaaWaSaaTests.swift
 	@.build/test-runner

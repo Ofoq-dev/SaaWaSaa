@@ -28,6 +28,22 @@ final class SettingsViewModel: ObservableObject {
         self.notificationEnabled = config.notificationEnabled
 
         setupAutoSave()
+        observeLaunchAtLogin()
+    }
+
+    /// The service may refuse or later change launch at login (failed registration,
+    /// or a change in System Settings), so mirror its value back into the toggle.
+    /// No `removeDuplicates`: a refused change republishes the same value, and that
+    /// is exactly when the toggle must revert.
+    private func observeLaunchAtLogin() {
+        settingsService.$configuration
+            .map(\.launchAtLogin)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] enabled in
+                guard let self, self.launchAtLogin != enabled else { return }
+                self.launchAtLogin = enabled
+            }
+            .store(in: &cancellables)
     }
 
     private func setupAutoSave() {
