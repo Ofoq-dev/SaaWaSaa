@@ -4,6 +4,7 @@ struct MessageCardView: View {
     let message: MotivationalMessage
 
     @Environment(\.overlayScale) private var scale
+    @Environment(\.overlayPalette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @StateObject private var isVisible = ViewState(false)
 
@@ -13,7 +14,7 @@ struct MessageCardView: View {
                 .font(.system(size: 40 * scale))
 
             Rectangle()
-                .fill(Theme.gold.opacity(0.45))
+                .fill(palette.accent.opacity(0.45))
                 .frame(width: 36 * scale, height: 1)
 
             Text(message.text)
@@ -28,7 +29,7 @@ struct MessageCardView: View {
             if let source = message.source {
                 Text(source)
                     .font(.custom(Theme.messageFont, size: 17 * scale))
-                    .foregroundColor(Theme.gold.opacity(0.75))
+                    .foregroundColor(palette.accent.opacity(0.75))
                     .multilineTextAlignment(.center)
                     .environment(\.layoutDirection, .rightToLeft)
                     .padding(.top, -6 * scale)

@@ -1,4 +1,5 @@
 DMG_STAGING := .build/dmg
+BIN_DIR ?= .build/release
 
 .PHONY: build run clean bundle run-bundle test messages universal assemble-app dist
 
@@ -25,7 +26,7 @@ assemble-app:
 	@echo "Creating SaaWaSaa.app bundle..."
 	@rm -rf SaaWaSaa.app
 	@mkdir -p SaaWaSaa.app/Contents/MacOS
-	@cp .build/release/SaaWaSaa SaaWaSaa.app/Contents/MacOS/
+	@cp $(BIN_DIR)/SaaWaSaa SaaWaSaa.app/Contents/MacOS/
 	@cp Sources/SaaWaSaa/Resources/Info.plist SaaWaSaa.app/Contents/
 	@mkdir -p SaaWaSaa.app/Contents/Resources
 	@cp Sources/SaaWaSaa/Resources/AppIcon.icns SaaWaSaa.app/Contents/Resources/
@@ -33,8 +34,11 @@ assemble-app:
 	@echo "Bundle created: SaaWaSaa.app ($$(lipo -archs SaaWaSaa.app/Contents/MacOS/SaaWaSaa))"
 
 # Release artifacts: universal SaaWaSaa.app packed as SaaWaSaa.dmg and SaaWaSaa.zip.
+# The universal output folder differs between toolchains (.build/apple/... with Xcode,
+# .build/out/... with Command Line Tools), so ask SwiftPM where it is.
 dist: universal
-	@$(MAKE) --no-print-directory assemble-app
+	@$(MAKE) --no-print-directory assemble-app BIN_DIR="$$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)"
+	@archs="$$(lipo -archs SaaWaSaa.app/Contents/MacOS/SaaWaSaa)"; case "$$archs" in *arm64*) ;; *) echo "Not universal: $$archs"; exit 1;; esac; case "$$archs" in *x86_64*) ;; *) echo "Not universal: $$archs"; exit 1;; esac
 	@rm -rf $(DMG_STAGING) SaaWaSaa.dmg SaaWaSaa.zip
 	@mkdir -p $(DMG_STAGING)
 	@cp -R SaaWaSaa.app $(DMG_STAGING)/
@@ -59,6 +63,7 @@ test:
 		Sources/SaaWaSaa/Services/MessageService.swift \
 		Sources/SaaWaSaa/Services/BreakTimerService.swift \
 		Sources/SaaWaSaa/Models/BreakConfiguration.swift \
+		Sources/SaaWaSaa/Models/OverlayTheme.swift \
 		Sources/SaaWaSaa/Services/LoginItemService.swift \
 		Sources/SaaWaSaa/Services/SettingsService.swift \
 		Sources/SaaWaSaa/Services/UpdateCheckService.swift \

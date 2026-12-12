@@ -62,6 +62,8 @@ async function init() {
   const info = await invoke("get_break_info");
   if (!info) return; // The break already ended; this window is about to close.
 
+  document.body.dataset.theme = info.theme;
+
   const { message } = info;
   $("emoji").textContent = message.emoji;
   $("text").textContent = message.text;

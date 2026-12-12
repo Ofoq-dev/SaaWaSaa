@@ -220,6 +220,31 @@ enum TestRunner {
             expect(!UpdateCheckService.isVersion("1.8.5", newerThan: "1.9.0"), "Older version is not newer")
         }
 
+        test("Settings saved before overlay themes keep their values and get the default theme") { _ in
+            let old = #"{"breakIntervalMinutes":45,"breakDurationMinutes":5,"allowSkip":false,"allowSnooze":true,"showOnAllScreens":true,"launchAtLogin":false,"soundEnabled":false,"notificationEnabled":true}"#
+            let config = try? JSONDecoder().decode(BreakConfiguration.self, from: Data(old.utf8))
+            expect(config?.breakIntervalMinutes == 45, "Expected the saved interval to survive")
+            expect(config?.allowSkip == false, "Expected the saved skip setting to survive")
+            expect(config?.soundEnabled == false, "Expected the saved sound setting to survive")
+            expect(config?.overlayTheme == .default, "Expected the default theme")
+        }
+
+        test("Unknown overlay theme falls back to the default") { _ in
+            let json = #"{"breakIntervalMinutes":30,"overlayTheme":"sunset"}"#
+            let config = try? JSONDecoder().decode(BreakConfiguration.self, from: Data(json.utf8))
+            expect(config?.breakIntervalMinutes == 30, "Expected the interval to survive")
+            expect(config?.overlayTheme == .default, "Expected the default theme for an unknown value")
+        }
+
+        test("Overlay theme round-trips through settings") { defaults in
+            let service = SettingsService(defaults: defaults, loginItems: FakeLoginItems())
+            var config = service.configuration
+            config.overlayTheme = .navy
+            service.update(config)
+            let reloaded = SettingsService(defaults: defaults, loginItems: FakeLoginItems())
+            expect(reloaded.configuration.overlayTheme == .navy, "Expected the chosen theme after reload")
+        }
+
         print("\nResults: \(passed) passed, \(failed) failed")
         fflush(stdout)
         if failed > 0 {
