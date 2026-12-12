@@ -47,6 +47,14 @@ cd desktop && npm install && npm run dev   # runs on macOS too, for quick iterat
 cd desktop/src-tauri && cargo test
 ```
 
+## Releasing
+
+1. `Scripts/bump-version.sh X.Y.Z` — sets the version in Info.plist, tauri.conf.json, Cargo.toml and package.json (keeps formatting; never use PlistBuddy on Info.plist).
+2. Commit via a PR to `dev`, merge to `main`, then push the tag `vX.Y.Z`.
+3. `.github/workflows/release.yml` creates a **draft** release and uploads `SaaWaSaa.dmg` / `SaaWaSaa.zip` (macOS) and the Windows/Linux installers. Check them and publish the draft by hand.
+
+The DMG/ZIP names are stable so `releases/latest/download/SaaWaSaa.dmg` (README, Homebrew cask in `packaging/homebrew/`) always works.
+
 ## Key Design Decisions
 
 - **Info.plist embedding**: Linked into binary via `__sectcreate` linker flags in Package.swift. The Makefile `bundle` target also copies it to `SaaWaSaa.app/Contents/`.
