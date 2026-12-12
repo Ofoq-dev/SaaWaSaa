@@ -63,6 +63,15 @@ enum TestRunner {
     }
 
     static func main() {
+        test("Catalog IDs are unique and every verse names its source") { _ in
+            let ids = MotivationalMessage.catalog.map(\.id)
+            expect(Set(ids).count == ids.count, "Duplicate message IDs in catalog")
+            for message in MotivationalMessage.catalog where message.text.hasPrefix("﴿") {
+                expect(message.text.hasSuffix("﴾"), "Verse \(message.id) is missing its closing bracket")
+                expect(message.source != nil, "Verse \(message.id) has no source")
+            }
+        }
+
         test("All messages shown before any repeat") { defaults in
             let service = MessageService(defaults: defaults)
             let catalogSize = MotivationalMessage.catalog.count

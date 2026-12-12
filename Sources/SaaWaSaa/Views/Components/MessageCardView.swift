@@ -24,6 +24,15 @@ struct MessageCardView: View {
                 .frame(maxWidth: 820 * scale)
                 .fixedSize(horizontal: false, vertical: true)
                 .environment(\.layoutDirection, .rightToLeft)
+
+            if let source = message.source {
+                Text(source)
+                    .font(.custom(Theme.messageFont, size: 17 * scale))
+                    .foregroundColor(Theme.gold.opacity(0.75))
+                    .multilineTextAlignment(.center)
+                    .environment(\.layoutDirection, .rightToLeft)
+                    .padding(.top, -6 * scale)
+            }
         }
         .padding(.horizontal, 60 * scale)
         .opacity(isVisible.value ? 1 : 0)
