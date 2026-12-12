@@ -58,6 +58,14 @@ struct MenuBarView: View {
             HairlineDivider()
 
             VStack(spacing: 2) {
+                if let version = viewModel.availableUpdate {
+                    PopoverButton(
+                        title: "تحديث متوفر (\(version))",
+                        icon: "arrow.down.circle",
+                        action: { viewModel.openUpdatePage() }
+                    )
+                }
+
                 PopoverButton(
                     title: "الإعدادات",
                     icon: "gearshape",

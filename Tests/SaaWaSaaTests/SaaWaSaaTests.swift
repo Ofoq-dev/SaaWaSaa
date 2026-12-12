@@ -212,6 +212,14 @@ enum TestRunner {
             expect(service.configuration.launchAtLogin, "Expected sync to pick up enabled login item")
         }
 
+        test("Update check compares versions numerically") { _ in
+            expect(UpdateCheckService.isVersion("v1.10.0", newerThan: "1.9.0"), "1.10.0 should be newer than 1.9.0")
+            expect(UpdateCheckService.isVersion("2.0", newerThan: "1.9.9"), "2.0 should be newer than 1.9.9")
+            expect(!UpdateCheckService.isVersion("v1.9.0", newerThan: "1.9.0"), "Same version is not newer")
+            expect(!UpdateCheckService.isVersion("1.9", newerThan: "1.9.0"), "1.9 equals 1.9.0")
+            expect(!UpdateCheckService.isVersion("1.8.5", newerThan: "1.9.0"), "Older version is not newer")
+        }
+
         print("\nResults: \(passed) passed, \(failed) failed")
         fflush(stdout)
         if failed > 0 {
