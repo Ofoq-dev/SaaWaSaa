@@ -1,6 +1,6 @@
 [package]
 name = "saawasaa"
-version = "2.0.0"
+version = "2.1.0"
 description = "SaaWaSaa — break reminder"
 authors = ["Ofoq"]
 license = "GPL-3.0-only"
