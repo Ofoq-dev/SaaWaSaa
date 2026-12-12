@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <title>ساعة وساعة — الإعدادات</title>
   <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="themes.css">
   <link rel="stylesheet" href="settings.css">
 </head>
 <body>
@@ -44,6 +45,19 @@
       <span class="label"><b>تنبيه مسبق</b><small id="warning-description">إشعار قبل الاستراحة</small></span>
       <input type="checkbox" role="switch" name="notificationEnabled">
     </label>
+
+    <hr>
+    <h2>المظهر</h2>
+    <div class="row">
+      <span class="label"><b>لون شاشة الاستراحة</b><small id="theme-name"></small></span>
+      <div class="swatches" role="radiogroup" aria-label="لون شاشة الاستراحة">
+        <input type="radio" name="overlayTheme" value="charcoal" data-theme="charcoal" title="بني دافئ" aria-label="بني دافئ">
+        <input type="radio" name="overlayTheme" value="navy" data-theme="navy" title="أزرق ليلي" aria-label="أزرق ليلي">
+        <input type="radio" name="overlayTheme" value="forest" data-theme="forest" title="أخضر زيتوني" aria-label="أخضر زيتوني">
+        <input type="radio" name="overlayTheme" value="teal" data-theme="teal" title="فيروزي" aria-label="فيروزي">
+        <input type="radio" name="overlayTheme" value="plum" data-theme="plum" title="بنفسجي هادئ" aria-label="بنفسجي هادئ">
+      </div>
+    </div>
 
     <hr>
     <h2>النظام</h2>

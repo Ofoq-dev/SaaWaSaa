@@ -85,6 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             duration: config.breakDurationSeconds,
             allowSkip: config.allowSkip,
             allowSnooze: config.allowSnooze,
+            theme: config.overlayTheme,
             onSkip: { [weak self] in
                 self?.endBreak()
             },
@@ -215,7 +216,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let settingsView = SettingsView(viewModel: settingsVM)
 
             let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 400, height: 540),
+                contentRect: NSRect(x: 0, y: 0, width: 400, height: 610),
                 styleMask: [.titled, .closable],
                 backing: .buffered,
                 defer: false

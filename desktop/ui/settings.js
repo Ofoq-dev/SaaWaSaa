@@ -15,8 +15,11 @@ function render(config) {
   for (const element of form.elements) {
     if (!(element.name in config)) continue;
     if (element.type === "checkbox") element.checked = config[element.name];
+    else if (element.type === "radio") element.checked = element.value === config[element.name];
     else element.value = String(config[element.name]);
   }
+  const theme = form.querySelector('input[name="overlayTheme"]:checked');
+  document.getElementById("theme-name").textContent = theme ? theme.title : "";
 }
 
 function readForm() {
@@ -24,6 +27,7 @@ function readForm() {
   for (const element of form.elements) {
     if (!element.name) continue;
     if (element.type === "checkbox") config[element.name] = element.checked;
+    else if (element.type === "radio") { if (element.checked) config[element.name] = element.value; }
     else if (element.dataset.kind === "number") config[element.name] = Number(element.value);
   }
   return config;

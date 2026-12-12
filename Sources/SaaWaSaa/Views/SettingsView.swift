@@ -42,6 +42,22 @@ struct SettingsView: View {
 
             SectionDivider()
 
+            // MARK: - المظهر
+
+            SectionHeader("المظهر")
+
+            SettingsRow(title: "لون شاشة الاستراحة", description: viewModel.overlayTheme.displayName) {
+                HStack(spacing: 8) {
+                    ForEach(OverlayTheme.allCases) { theme in
+                        ThemeSwatch(theme: theme, isSelected: viewModel.overlayTheme == theme) {
+                            viewModel.overlayTheme = theme
+                        }
+                    }
+                }
+            }
+
+            SectionDivider()
+
             // MARK: - النظام
 
             SectionHeader("النظام")
@@ -64,7 +80,7 @@ struct SettingsView: View {
             .padding(.bottom, 12)
         }
         .padding(.horizontal, 36)
-        .frame(width: 400, height: 540)
+        .frame(width: 400, height: 610)
         .environment(\.layoutDirection, .rightToLeft)
     }
 }
@@ -93,6 +109,31 @@ private struct SectionDivider: View {
             .fill(Color.secondary.opacity(0.25))
             .frame(height: 0.5)
             .padding(.top, 12)
+    }
+}
+
+/// A round preview of an overlay theme: its gradient with a dot of its accent colour.
+private struct ThemeSwatch: View {
+    let theme: OverlayTheme
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        let palette = theme.palette
+        Button(action: action) {
+            Circle()
+                .fill(LinearGradient(colors: palette.gradient, startPoint: .topLeading, endPoint: .bottomTrailing))
+                .overlay(Circle().fill(palette.accent).frame(width: 7, height: 7))
+                .overlay(Circle().stroke(Color.primary.opacity(0.15), lineWidth: 0.5))
+                .frame(width: 22, height: 22)
+                .padding(3)
+                .overlay(Circle().stroke(Theme.accent, lineWidth: isSelected ? 2 : 0))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help(theme.displayName)
+        .accessibilityLabel(theme.displayName)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 

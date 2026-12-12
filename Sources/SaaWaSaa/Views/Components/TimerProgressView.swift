@@ -5,13 +5,14 @@ struct TimerProgressView: View {
     let timeText: String
 
     @Environment(\.overlayScale) private var scale
+    @Environment(\.overlayPalette) private var palette
 
     var body: some View {
         ZStack {
             ProgressRing(
                 progress: progress,
                 lineWidth: 2.5 * scale,
-                tint: Theme.gold,
+                tint: palette.accent,
                 track: Theme.ringTrack
             )
             .animation(.easeInOut(duration: 0.8), value: progress)

@@ -63,6 +63,7 @@ test:
 		Sources/SaaWaSaa/Services/MessageService.swift \
 		Sources/SaaWaSaa/Services/BreakTimerService.swift \
 		Sources/SaaWaSaa/Models/BreakConfiguration.swift \
+		Sources/SaaWaSaa/Models/OverlayTheme.swift \
 		Sources/SaaWaSaa/Services/LoginItemService.swift \
 		Sources/SaaWaSaa/Services/SettingsService.swift \
 		Sources/SaaWaSaa/Services/UpdateCheckService.swift \

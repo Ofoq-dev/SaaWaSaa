@@ -1,0 +1,50 @@
+/* Break overlay themes, used by the overlay (body[data-theme]) and the settings swatches.
+   Keep in sync with OverlayPalette.swift. --theme-accent is "r, g, b" so it can take an alpha. */
+
+:root, [data-theme="charcoal"] {
+  --theme-bg-1: rgb(20, 18, 23);
+  --theme-bg-2: rgb(26, 23, 28);
+  --theme-bg-3: rgb(18, 18, 20);
+  --theme-bg-4: rgb(23, 20, 20);
+  --theme-accent: 194, 166, 107;
+  --theme-accent-light: 209, 184, 133;
+  --theme-surface: rgb(33, 31, 31);
+}
+
+[data-theme="navy"] {
+  --theme-bg-1: rgb(13, 13, 51);
+  --theme-bg-2: rgb(26, 13, 76);
+  --theme-bg-3: rgb(0, 38, 64);
+  --theme-bg-4: rgb(20, 20, 64);
+  --theme-surface: rgb(23, 23, 61);
+}
+
+[data-theme="forest"] {
+  --theme-bg-1: rgb(15, 26, 20);
+  --theme-bg-2: rgb(18, 31, 26);
+  --theme-bg-3: rgb(10, 23, 20);
+  --theme-bg-4: rgb(18, 26, 20);
+  --theme-accent: 178, 196, 148;
+  --theme-accent-light: 199, 214, 171;
+  --theme-surface: rgb(26, 41, 33);
+}
+
+[data-theme="teal"] {
+  --theme-bg-1: rgb(10, 26, 33);
+  --theme-bg-2: rgb(13, 33, 41);
+  --theme-bg-3: rgb(8, 23, 28);
+  --theme-bg-4: rgb(13, 28, 33);
+  --theme-accent: 135, 199, 196;
+  --theme-accent-light: 163, 217, 212;
+  --theme-surface: rgb(20, 41, 48);
+}
+
+[data-theme="plum"] {
+  --theme-bg-1: rgb(26, 18, 33);
+  --theme-bg-2: rgb(33, 23, 41);
+  --theme-bg-3: rgb(20, 15, 28);
+  --theme-bg-4: rgb(28, 18, 31);
+  --theme-accent: 199, 173, 217;
+  --theme-accent-light: 217, 196, 230;
+  --theme-surface: rgb(41, 31, 48);
+}

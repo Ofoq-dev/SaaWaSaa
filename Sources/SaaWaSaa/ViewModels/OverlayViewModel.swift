@@ -7,6 +7,7 @@ final class OverlayViewModel: ObservableObject {
     @Published var progress: Double = 1.0
     @Published var allowSkip: Bool
     @Published var allowSnooze: Bool
+    let theme: OverlayTheme
 
     private let onSkip: () -> Void
     private let onSnooze: () -> Void
@@ -21,6 +22,7 @@ final class OverlayViewModel: ObservableObject {
         duration: TimeInterval,
         allowSkip: Bool,
         allowSnooze: Bool,
+        theme: OverlayTheme,
         onSkip: @escaping () -> Void,
         onSnooze: @escaping () -> Void,
         onComplete: @escaping () -> Void
@@ -30,6 +32,7 @@ final class OverlayViewModel: ObservableObject {
         self.endDate = Date().addingTimeInterval(duration)
         self.allowSkip = allowSkip
         self.allowSnooze = allowSnooze
+        self.theme = theme
         self.onSkip = onSkip
         self.onSnooze = onSnooze
 

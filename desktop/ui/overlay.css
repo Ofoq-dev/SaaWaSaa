@@ -1,10 +1,8 @@
-/* Break overlay. Colours and proportions follow the macOS app (Theme.swift, OverlayView.swift).
+/* Break overlay. Colours and proportions follow the macOS app (OverlayPalette.swift, OverlayView.swift).
    Everything is sized in --s, the scale for the screen height (1080px = 1, clamped to 0.85–1.5). */
 
 :root {
   --s: 1;
-  --gold: rgb(194, 166, 107);
-  --gold-light: rgb(209, 184, 133);
   --text-primary: rgba(255, 255, 255, 0.92);
   --text-secondary: rgba(255, 255, 255, 0.6);
   --text-tertiary: rgba(255, 255, 255, 0.35);
@@ -12,7 +10,6 @@
   --button-bg-hover: rgba(255, 255, 255, 0.11);
   --button-border: rgba(255, 255, 255, 0.14);
   --card-border: rgba(255, 255, 255, 0.1);
-  --surface: rgb(33, 31, 31);
   --message-font: "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif;
 }
 
@@ -28,8 +25,8 @@ html, body {
 
 body {
   background:
-    radial-gradient(circle calc(560px * var(--s)) at 50% 42%, rgba(194, 166, 107, 0.09), transparent),
-    linear-gradient(to bottom right, rgb(20, 18, 23), rgb(26, 23, 28), rgb(18, 18, 20), rgb(23, 20, 20));
+    radial-gradient(circle calc(560px * var(--s)) at 50% 42%, rgba(var(--theme-accent), 0.09), transparent),
+    linear-gradient(to bottom right, var(--theme-bg-1), var(--theme-bg-2), var(--theme-bg-3), var(--theme-bg-4));
   color: var(--text-primary);
   font-family: var(--message-font);
   opacity: 0;
@@ -71,7 +68,7 @@ body.visible .card { opacity: 1; transform: none; }
 .rule {
   width: calc(36px * var(--s));
   height: 1px;
-  background: rgba(194, 166, 107, 0.45);
+  background: rgba(var(--theme-accent), 0.45);
 }
 
 .text {
@@ -83,7 +80,7 @@ body.visible .card { opacity: 1; transform: none; }
 .source {
   margin-top: calc(-6px * var(--s));
   font-size: calc(17px * var(--s));
-  color: rgba(194, 166, 107, 0.75);
+  color: rgba(var(--theme-accent), 0.75);
 }
 
 /* Countdown ring */
@@ -108,7 +105,7 @@ body.visible .card { opacity: 1; transform: none; }
 .timer .track { stroke: rgba(255, 255, 255, 0.08); }
 
 .timer .progress {
-  stroke: var(--gold);
+  stroke: rgb(var(--theme-accent));
   stroke-linecap: round;
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
@@ -155,12 +152,12 @@ body.visible .actions { opacity: 1; }
 .pill:active { opacity: 0.7; }
 
 .pill.prominent {
-  color: var(--gold);
-  background: rgba(194, 166, 107, 0.12);
-  border-color: rgba(194, 166, 107, 0.35);
+  color: rgb(var(--theme-accent));
+  background: rgba(var(--theme-accent), 0.12);
+  border-color: rgba(var(--theme-accent), 0.35);
 }
 
-.pill.prominent:hover, .pill.prominent:focus-visible { color: var(--gold-light); background: rgba(194, 166, 107, 0.18); }
+.pill.prominent:hover, .pill.prominent:focus-visible { color: rgb(var(--theme-accent-light)); background: rgba(var(--theme-accent), 0.18); }
 
 /* Emergency exit: bottom-right corner regardless of text direction */
 
@@ -204,14 +201,14 @@ body.visible .emergency { opacity: 0.7; }
   align-items: center;
   gap: calc(14px * var(--s));
   padding: calc(40px * var(--s));
-  background: var(--surface);
+  background: var(--theme-surface);
   border: 0.5px solid var(--card-border);
   border-radius: calc(20px * var(--s));
   text-align: center;
   animation: pop-in 0.25s ease-out;
 }
 
-.confirm-icon { font-size: calc(26px * var(--s)); color: var(--gold); }
+.confirm-icon { font-size: calc(26px * var(--s)); color: rgb(var(--theme-accent)); }
 .confirm-card h2 { font-size: calc(22px * var(--s)); font-weight: normal; }
 .confirm-card p { font-size: calc(16px * var(--s)); color: var(--text-secondary); }
 
