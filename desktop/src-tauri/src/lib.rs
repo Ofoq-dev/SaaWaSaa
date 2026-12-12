@@ -7,6 +7,7 @@ mod config;
 mod messages;
 mod storage;
 mod timer;
+mod update;
 
 use std::sync::Mutex;
 use std::thread;
@@ -257,7 +258,10 @@ fn start_ticker(app: AppHandle) {
 // MARK: - Tray
 
 struct TrayItems {
+    menu: Menu<Wry>,
     status: MenuItem<Wry>,
+    /// "تحديث متوفر", inserted before Settings once a newer release is found.
+    update: Option<MenuItem<Wry>>,
     pause: MenuItem<Wry>,
     restart: MenuItem<Wry>,
     last_status: String,
@@ -322,7 +326,9 @@ fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     builder.build(app)?;
 
     *core_of(app).tray.lock().unwrap_or_else(|p| p.into_inner()) = Some(TrayItems {
+        menu,
         status,
+        update: None,
         pause,
         restart,
         last_status: String::new(),
@@ -359,6 +365,9 @@ fn handle_menu(app: &AppHandle, id: &str) {
         }
         "break_now" => trigger_break(app),
         "settings" => open_settings(app),
+        "update" => {
+            let _ = app.opener().open_url(update::RELEASES_PAGE_URL, None::<&str>);
+        }
         "quit" => app.exit(0),
         _ => {}
     }
@@ -392,6 +401,36 @@ fn refresh_tray(app: &AppHandle) {
     }
     let _ = items.pause.set_enabled(counting);
     let _ = items.restart.set_enabled(counting);
+}
+
+// MARK: - Update notice
+
+/// Position of the Settings item in the tray menu; the update item goes just before it (as on the Mac).
+const SETTINGS_MENU_POSITION: usize = 6;
+
+fn start_update_checks(app: AppHandle) {
+    let current = app.package_info().version.to_string();
+    thread::spawn(move || loop {
+        if let Some(version) = update::newer_version(&current) {
+            show_update_available(&app, &version);
+        }
+        thread::sleep(update::CHECK_INTERVAL);
+    });
+}
+
+fn show_update_available(app: &AppHandle, version: &str) {
+    let text = format!("تحديث متوفر ({version})");
+    let core = core_of(app);
+    let mut tray = core.tray.lock().unwrap_or_else(|p| p.into_inner());
+    let Some(items) = tray.as_mut() else { return };
+    if let Some(item) = &items.update {
+        let _ = item.set_text(&text);
+        return;
+    }
+    let Ok(item) = MenuItem::with_id(app, "update", &text, true, None::<&str>) else { return };
+    if items.menu.insert(&item, SETTINGS_MENU_POSITION).is_ok() {
+        items.update = Some(item);
+    }
 }
 
 // MARK: - Settings window
@@ -578,6 +617,7 @@ pub fn run() {
 
             setup_tray(app.handle())?;
             start_ticker(app.handle().clone());
+            start_update_checks(app.handle().clone());
             Ok(())
         })
         .build(tauri::generate_context!())
