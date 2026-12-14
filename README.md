@@ -100,11 +100,27 @@ curl -fsSL https://raw.githubusercontent.com/Ofoq-dev/SaaWaSaa/main/Scripts/inst
 
 #### الطريقة العادية: ملف DMG
 
+يحتاج التطبيق إلى موافقتك مرة واحدة فقط عند أول تشغيل، لأنه غير موقّع من Apple حالياً. هذا لا يعني أن فيه مشكلة، فكوده كاملاً مفتوح في هذه الصفحة.
+
 1. **حمّل الملف:** اضغط رابط [**SaaWaSaa.dmg**](https://github.com/Ofoq-dev/SaaWaSaa/releases/latest/download/SaaWaSaa.dmg).
 2. **افتح الملف** واسحب أيقونة التطبيق إلى مجلد **Applications**.
-3. **افتح التطبيق** من مجلد التطبيقات. ستظهر رسالة بأن macOS لم يفتحه، لأن التطبيق غير موقّع من Apple حالياً. اضغط **Done**.
-4. افتح **إعدادات النظام ← الخصوصية والأمان (Privacy & Security)**، وانزل للأسفل حتى رسالة SaaWaSaa، واضغط **Open Anyway**، ثم أكّد بكلمة سر جهازك.
-5. ستظهر أيقونة الكوب ☕ في **شريط القوائم أعلى الشاشة**. هذه الخطوات مرة واحدة فقط، وبعدها يفتح التطبيق بشكل عادي.
+3. **افتح التطبيق** من مجلد التطبيقات. ستظهر رسالة بأن macOS لم يفتحه. اضغط **Done**.
+
+   <img src="docs/images/mac-install/1-not-opened.png" width="242" alt="رسالة SaaWaSaa Not Opened">
+
+4. افتح **إعدادات النظام ← الخصوصية والأمان (Privacy & Security)**، وانزل للأسفل حتى رسالة SaaWaSaa، واضغط **Open Anyway**.
+
+   <img src="docs/images/mac-install/2-privacy-security.png" width="600" alt="زر Open Anyway في إعدادات الخصوصية والأمان">
+
+5. أكّد ببصمة الإصبع (Touch ID)، أو اضغط **Use Password** واكتب كلمة سر جهازك.
+
+   <img src="docs/images/mac-install/3-password.png" width="247" alt="طلب التأكيد ببصمة الإصبع أو كلمة السر">
+
+6. ستظهر رسالة أخيرة. اضغط **Open Anyway**.
+
+   <img src="docs/images/mac-install/4-open-anyway.png" width="247" alt="زر Open Anyway في رسالة التأكيد الأخيرة">
+
+7. ستظهر أيقونة الكوب ☕ في **شريط القوائم أعلى الشاشة**. هذه الخطوات مرة واحدة فقط، وبعدها يفتح التطبيق بشكل عادي.
 
 **لحذف التطبيق:** اختر **إنهاء** من قائمة التطبيق، ثم احذفه من مجلد Applications.
 
