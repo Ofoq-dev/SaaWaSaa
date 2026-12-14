@@ -60,10 +60,11 @@ struct MenuBarView: View {
             VStack(spacing: 2) {
                 if let version = viewModel.availableUpdate {
                     PopoverButton(
-                        title: "تحديث متوفر (\(version))",
+                        title: viewModel.isInstallingUpdate ? "جارٍ التحديث…" : "تحديث متوفر (\(version))",
                         icon: "arrow.down.circle",
-                        action: { viewModel.openUpdatePage() }
+                        action: { viewModel.installUpdate() }
                     )
+                    .disabled(viewModel.isInstallingUpdate)
                 }
 
                 PopoverButton(

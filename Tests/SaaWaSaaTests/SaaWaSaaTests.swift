@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 import Combine
 
 /// In-memory stand-in for the system login item, with switchable failure.
@@ -243,6 +244,19 @@ enum TestRunner {
             service.update(config)
             let reloaded = SettingsService(defaults: defaults, loginItems: FakeLoginItems())
             expect(reloaded.configuration.overlayTheme == .navy, "Expected the chosen theme after reload")
+        }
+
+        test("Update signature: accepts only the matching key and bytes") { _ in
+            let key = Curve25519.Signing.PrivateKey()
+            let publicKey = key.publicKey.rawRepresentation.base64EncodedString()
+            let archive = Data("SaaWaSaa.zip bytes".utf8)
+            let signature = Data(try! key.signature(for: archive).base64EncodedString().utf8)
+            expect(UpdateInstaller.isSigned(archive, signature: signature, publicKey: publicKey), "Expected a valid signature")
+            expect(!UpdateInstaller.isSigned(Data("tampered".utf8), signature: signature, publicKey: publicKey), "Expected tampered bytes to fail")
+            let otherKey = Curve25519.Signing.PrivateKey().publicKey.rawRepresentation.base64EncodedString()
+            expect(!UpdateInstaller.isSigned(archive, signature: signature, publicKey: otherKey), "Expected another key to fail")
+            expect(!UpdateInstaller.isSigned(archive, signature: Data("garbage".utf8), publicKey: publicKey), "Expected garbage to fail")
+            expect(Data(base64Encoded: UpdateInstaller.publicKey)?.count == 32, "Expected the embedded public key to be 32 bytes")
         }
 
         print("\nResults: \(passed) passed, \(failed) failed")

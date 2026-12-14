@@ -11,7 +11,7 @@ final class UpdateCheckService: ObservableObject {
     /// The newer version available, e.g. "2.0.0"; nil when up to date or unknown.
     @Published private(set) var availableVersion: String?
 
-    private let currentVersion: String
+    let currentVersion: String
     private let session: URLSession
     private var timer: Timer?
 
