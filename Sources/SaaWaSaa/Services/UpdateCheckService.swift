@@ -1,12 +1,14 @@
 import Foundation
 import Combine
 
-/// Checks GitHub Releases for a newer version (at launch, then once a day).
+/// Checks GitHub Releases for a newer version (at launch, every 6 hours, and when the popover opens
+/// if the last check is over 30 minutes old).
 /// Only reads the public "latest release" endpoint; sends nothing about the user.
 final class UpdateCheckService: ObservableObject {
     static let releasesPageURL = URL(string: "https://github.com/Ofoq-dev/SaaWaSaa/releases/latest")!
     private static let latestReleaseAPI = URL(string: "https://api.github.com/repos/Ofoq-dev/SaaWaSaa/releases/latest")!
-    private static let checkInterval: TimeInterval = 24 * 60 * 60
+    private static let checkInterval: TimeInterval = 6 * 60 * 60
+    private static let staleAfter: TimeInterval = 30 * 60
 
     /// The newer version available, e.g. "2.0.0"; nil when up to date or unknown.
     @Published private(set) var availableVersion: String?
@@ -14,6 +16,7 @@ final class UpdateCheckService: ObservableObject {
     let currentVersion: String
     private let session: URLSession
     private var timer: Timer?
+    private var lastCheck: Date?
 
     init(
         currentVersion: String = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0",
@@ -34,7 +37,14 @@ final class UpdateCheckService: ObservableObject {
         }
     }
 
+    /// Checks again unless the last check was recent (called when the popover opens).
+    func checkIfStale() {
+        if let lastCheck, Date().timeIntervalSince(lastCheck) < Self.staleAfter { return }
+        check()
+    }
+
     func check() {
+        lastCheck = Date()
         var request = URLRequest(url: Self.latestReleaseAPI, timeoutInterval: 20)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
 
