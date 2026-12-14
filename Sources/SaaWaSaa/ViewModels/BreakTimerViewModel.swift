@@ -9,8 +9,12 @@ final class BreakTimerViewModel: ObservableObject {
     @Published var isRunning: Bool = false
     /// Newer version on GitHub, shown as a row in the popover.
     @Published var availableUpdate: String?
+    /// True while the update is downloading/installing (the app relaunches when done).
+    @Published var isInstallingUpdate = false
 
     private let timerService: BreakTimerService
+    private let updateCheckService: UpdateCheckService
+    private let updateInstaller: UpdateInstaller
     private let onTriggerBreak: () -> Void
     private let onOpenSettings: () -> Void
     private var cancellables = Set<AnyCancellable>()
@@ -19,10 +23,13 @@ final class BreakTimerViewModel: ObservableObject {
     init(
         timerService: BreakTimerService,
         updateCheckService: UpdateCheckService,
+        updateInstaller: UpdateInstaller = UpdateInstaller(),
         onTriggerBreak: @escaping () -> Void,
         onOpenSettings: @escaping () -> Void
     ) {
         self.timerService = timerService
+        self.updateCheckService = updateCheckService
+        self.updateInstaller = updateInstaller
         self.onTriggerBreak = onTriggerBreak
         self.onOpenSettings = onOpenSettings
 
@@ -82,8 +89,14 @@ final class BreakTimerViewModel: ObservableObject {
         onOpenSettings()
     }
 
-    func openUpdatePage() {
-        NSWorkspace.shared.open(UpdateCheckService.releasesPageURL)
+    /// Downloads and installs the update in place; falls back to the releases page if that fails.
+    func installUpdate() {
+        guard !isInstallingUpdate else { return }
+        isInstallingUpdate = true
+        updateInstaller.install(currentVersion: updateCheckService.currentVersion) { [weak self] _ in
+            self?.isInstallingUpdate = false
+            NSWorkspace.shared.open(UpdateCheckService.releasesPageURL)
+        }
     }
 
     func quit() {
