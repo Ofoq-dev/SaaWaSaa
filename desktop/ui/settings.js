@@ -39,7 +39,7 @@ async function init() {
   fillOptions(form.elements.breakDurationMinutes, info.durations);
   document.getElementById("snooze-description").textContent = `تأجيل الاستراحة ${info.snoozeMinutes} دقائق`;
   document.getElementById("warning-description").textContent = `إشعار قبل الاستراحة بـ${info.warningMinutes} دقائق`;
-  document.getElementById("version").textContent = `v${info.version}`;
+  document.getElementById("version").textContent = `الإصدار ${info.version}`;
   render(info.config);
 
   form.addEventListener("change", async () => {

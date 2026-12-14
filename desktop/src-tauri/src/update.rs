@@ -1,5 +1,5 @@
 //! Update notice (mirrors `UpdateCheckService.swift`): reads the public "latest release"
-//! endpoint on GitHub at launch and once a day. Sends nothing about the user.
+//! endpoint on GitHub at launch and every 6 hours. Sends nothing about the user.
 
 use std::time::Duration;
 
@@ -7,7 +7,7 @@ use serde::Deserialize;
 
 pub const RELEASES_PAGE_URL: &str = "https://github.com/Ofoq-dev/SaaWaSaa/releases/latest";
 const LATEST_RELEASE_API: &str = "https://api.github.com/repos/Ofoq-dev/SaaWaSaa/releases/latest";
-pub const CHECK_INTERVAL: Duration = Duration::from_secs(24 * 60 * 60);
+pub const CHECK_INTERVAL: Duration = Duration::from_secs(6 * 60 * 60);
 
 #[derive(Deserialize)]
 struct Release {
