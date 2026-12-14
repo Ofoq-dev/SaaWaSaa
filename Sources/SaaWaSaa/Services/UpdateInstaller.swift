@@ -1,17 +1,24 @@
 import AppKit
+import CryptoKit
 
 /// Downloads the latest release and replaces the running app with it, then relaunches.
 ///
 /// The download goes through URLSession, so the new copy carries no quarantine flag and
 /// Gatekeeper doesn't ask the user to approve it again in Privacy & Security.
+/// The archive must carry an Ed25519 signature (`SaaWaSaa.zip.sig`, made in the release workflow
+/// with `Scripts/update-signing.swift`) that matches `publicKey`; otherwise nothing is installed.
 /// On any failure the caller falls back to opening the releases page.
 final class UpdateInstaller {
     static let archiveURL = URL(string: "https://github.com/Ofoq-dev/SaaWaSaa/releases/latest/download/SaaWaSaa.zip")!
+    static let signatureURL = URL(string: "https://github.com/Ofoq-dev/SaaWaSaa/releases/latest/download/SaaWaSaa.zip.sig")!
+    /// Public half of the SAAWASAA_UPDATE_KEY repository secret.
+    static let publicKey = "+e3X0FRo8OKMPi4faaDq/zxpFYkhEAvMSiSOaCy447M="
 
     enum Failure: Error {
         case notInstalledAsApp
         case notWritable
         case download
+        case badSignature
         case unpack
         case invalidApp
         case replace
@@ -38,20 +45,38 @@ final class UpdateInstaller {
             return
         }
 
-        let request = URLRequest(url: Self.archiveURL, timeoutInterval: 120)
-        session.downloadTask(with: request) { [self] location, response, _ in
-            let result: Failure?
-            if let location, let http = response as? HTTPURLResponse, http.statusCode == 200 {
-                result = installArchive(at: location, replacing: target, currentVersion: currentVersion)
-            } else {
-                result = .download
+        fetch(Self.signatureURL) { [self] signature in
+            guard let signature else {
+                DispatchQueue.main.async { completion(.download) }
+                return
             }
-            if let result {
-                DispatchQueue.main.async { completion(result) }
-            } else {
-                DispatchQueue.main.async { Self.relaunch(target) }
+            fetch(Self.archiveURL) { [self] archive in
+                let result: Failure? = archive.map {
+                    installArchive($0, signature: signature, replacing: target, currentVersion: currentVersion)
+                } ?? .download
+                DispatchQueue.main.async {
+                    if let result { completion(result) } else { Self.relaunch(target) }
+                }
             }
+        }
+    }
+
+    private func fetch(_ url: URL, completion: @escaping (Data?) -> Void) {
+        session.dataTask(with: URLRequest(url: url, timeoutInterval: 120)) { data, response, _ in
+            let ok = (response as? HTTPURLResponse)?.statusCode == 200
+            completion(ok ? data : nil)
         }.resume()
+    }
+
+    /// True when `signature` (base64, as written by `update-signing.swift sign`) signs `data` with `publicKey`.
+    static func isSigned(_ data: Data, signature: Data, publicKey: String = publicKey) -> Bool {
+        guard let keyData = Data(base64Encoded: publicKey),
+              let key = try? Curve25519.Signing.PublicKey(rawRepresentation: keyData),
+              let text = String(data: signature, encoding: .utf8),
+              let raw = Data(base64Encoded: text.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+            return false
+        }
+        return key.isValidSignature(raw, for: data)
     }
 
     private func checkCanReplace(_ target: URL) throws {
@@ -66,13 +91,16 @@ final class UpdateInstaller {
     }
 
     /// Returns nil on success.
-    private func installArchive(at archive: URL, replacing target: URL, currentVersion: String) -> Failure? {
+    private func installArchive(_ archive: Data, signature: Data, replacing target: URL, currentVersion: String) -> Failure? {
+        guard Self.isSigned(archive, signature: signature) else { return .badSignature }
         guard let work = try? fileManager.url(
             for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: target, create: true
         ) else { return .unpack }
         defer { try? fileManager.removeItem(at: work) }
 
-        guard run("/usr/bin/ditto", ["-x", "-k", archive.path, work.path]) else { return .unpack }
+        let zip = work.appendingPathComponent("SaaWaSaa.zip")
+        guard (try? archive.write(to: zip)) != nil,
+              run("/usr/bin/ditto", ["-x", "-k", zip.path, work.path]) else { return .unpack }
 
         let newApp = work.appendingPathComponent(target.lastPathComponent)
         guard let info = Bundle(url: newApp)?.infoDictionary,
