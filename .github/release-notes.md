@@ -28,6 +28,14 @@
 
 ### 🍎 ماك
 
+**الطريقة الأسهل (بدون رسائل تحذير):** افتح تطبيق **Terminal**، والصق السطر التالي، ثم اضغط Enter:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Ofoq-dev/SaaWaSaa/main/Scripts/install-mac.sh | bash
+```
+
+**أو بملف DMG:**
+
 1. افتح الملف `SaaWaSaa.dmg` واسحب أيقونة التطبيق إلى مجلد **Applications**.
 2. افتح التطبيق. ستظهر رسالة بأن macOS لم يفتحه، لأن التطبيق غير موقّع من Apple. اضغط **Done**.
 3. افتح **إعدادات النظام ← الخصوصية والأمان (Privacy & Security)**، وانزل للأسفل، واضغط **Open Anyway**، ثم أكّد بكلمة سر جهازك.
