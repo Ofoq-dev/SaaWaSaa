@@ -75,6 +75,9 @@ struct SettingsView: View {
                 Link("ofoq.dev", destination: URL(string: "https://ofoq.dev")!)
                     .font(.system(size: 11))
                     .foregroundColor(Theme.accent)
+                Text("الإصدار \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")")
+                    .font(.system(size: 10))
+                    .foregroundColor(.secondary)
             }
             .frame(maxWidth: .infinity)
             .padding(.bottom, 12)

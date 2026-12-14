@@ -58,6 +58,7 @@ final class BreakTimerViewModel: ObservableObject {
 
     func popoverDidShow() {
         isPopoverVisible = true
+        updateCheckService.checkIfStale()
         // Immediately refresh with current values
         let remaining = timerService.timeRemaining
         let total = timerService.totalInterval
