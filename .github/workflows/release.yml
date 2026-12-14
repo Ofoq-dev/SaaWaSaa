@@ -40,10 +40,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: make test
       - run: make dist
-      - name: Upload SaaWaSaa.dmg and SaaWaSaa.zip
+      # The in-app updater (UpdateInstaller.swift) installs only a zip whose signature matches its public key.
+      - name: Sign SaaWaSaa.zip for the in-app updater
+        env:
+          SAAWASAA_UPDATE_KEY: ${{ secrets.SAAWASAA_UPDATE_KEY }}
+        run: swift Scripts/update-signing.swift sign SaaWaSaa.zip
+      - name: Upload SaaWaSaa.dmg, SaaWaSaa.zip and its signature
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" SaaWaSaa.dmg SaaWaSaa.zip --clobber
+        run: gh release upload "$GITHUB_REF_NAME" SaaWaSaa.dmg SaaWaSaa.zip SaaWaSaa.zip.sig --clobber
 
   desktop:
     needs: create-release

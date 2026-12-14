@@ -67,6 +67,7 @@ test:
 		Sources/SaaWaSaa/Services/LoginItemService.swift \
 		Sources/SaaWaSaa/Services/SettingsService.swift \
 		Sources/SaaWaSaa/Services/UpdateCheckService.swift \
+		Sources/SaaWaSaa/Services/UpdateInstaller.swift \
 		Sources/SaaWaSaa/ViewModels/SettingsViewModel.swift \
 		Tests/SaaWaSaaTests/SaaWaSaaTests.swift
 	@.build/test-runner
